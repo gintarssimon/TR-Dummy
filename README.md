@@ -17,6 +17,7 @@ Alle Namen, Beträge, Kurse und IBANs sind zufällig erzeugt. Es gibt kein Login
 - Beim ersten Öffnen wird ein Datensatz gewürfelt und im Browser gespeichert, damit er während der Präsentation stabil bleibt.
 - Die Demo-Steuerung ist **versteckt**, damit das Profil wie in der echten App aussieht: Im Profil (Avatar oben rechts) **lange auf den eigenen Namen drücken** oder **5× schnell darauf tippen**. Dort gibt es:
   - **Depotwert:** Bereich wählen (100 € – 1.000 € bis 1 – 10 Mio. €) oder einen eigenen Von–bis-Bereich eingeben; gleiche Werte ergeben einen festen Betrag. Die Positionen werden passend neu zusammengestellt (größere Depots haben mehr Titel), der Sparplan wird mitskaliert. „Neuer Wert im Bereich“ würfelt einen anderen Betrag. Die Wahl bleibt gespeichert und gilt auch für neue Zufallsdaten.
+  - **Layout:** „Aktuelles Layout“ (Standard) oder „Vorheriges Layout“. Die Wahl bleibt gespeichert. Im aktuellen Layout lässt sich außerdem der Hinweis „Herkunft deines Vermögens“ oben ausblenden und ein geschlossenes Banner wieder einblenden.
   - **Neue Zufallsdaten**, **Ohne Unterkonten starten** (Einstieg ins Feature: nur Hauptkonto + Hinweiskarte) und **Kartenzahlung simulieren**.
 - Mit `index.html?seed=1234` lässt sich ein fester Datensatz erzwingen (gleicher Seed = gleiche Namen und Zahlen).
 
@@ -51,6 +52,17 @@ Der Rest der App ist ebenfalls klickbar, damit der Kontext stimmt: Ladescreen, P
 - Kennzahlen, Nachrichten und Termine in der Einzelwert-Ansicht sind Platzhalter und frei erfunden; nur die Kurzbeschreibungen der Unternehmen sind allgemein gehalten und sachlich.
 - Schrift: [Inter](https://rsms.me/inter/) (SIL Open Font License), als Datei eingebettet, damit die App auf jedem Gerät gleich aussieht.
 
+## Zwei Layouts
+
+Das **aktuelle Layout** bildet den Stand der App ab Dezember 2026 nach:
+
+- **Portfolio:** Hinweis-Pille oben, Kontoname mit rundem Pfeil, Zeitraum als Pille, Laufband unter dem Chart („Verkauft“, „Beliebt bei Peers“, „Im Fokus“ …), wechselndes Banner (eines davon wirbt für die Unterkonten), Positionen mit Mini-Tageschart, darunter Sparpläne/Order/Analytics und ein Watchlist-Abschnitt.
+- **Watchlist:** sortiert nach Tagesveränderung, mit Mini-Charts; „Täglich relativ/absolut“ schaltet Prozent ↔ €.
+- **Suche:** „Jetzt“ mit Beliebt, Branchen-Heatmaps zum Durchblättern, Top movers, IPOs, Aktien, Derivate und Crypto; „Makro“ mit Heatmaps, Rohstoffen, Währungen und Anleihen.
+- **Derivate** (neu, aus der Suche und aus jeder Einzelwert-Ansicht): Knock-Outs, Optionsscheine und Faktoren, Long/Short, Sortierung nach Hebel und Hebel-Schritte über −/+. Alle Produkte sind erfunden und nicht handelbar.
+
+Das **vorherige Layout** ist unverändert erhalten und lässt sich jederzeit im versteckten Demo-Menü wieder einschalten.
+
 ## Logo
 
 Ladescreen und Karte zeigen die Original-Wortmarke von der Trade-Republic-Website (als SVG-Symbol in `src/index.html`). Die Marke gehört der Trade Republic Bank GmbH; sie wird hier nur im privaten Konzept-Prototyp verwendet.
@@ -77,6 +89,7 @@ src/js/store.js     Zustand, Speicherung, Aktionen auf den Daten
 src/js/charts.js    Kursverläufe und SVG-Charts
 src/js/views.js     Hauptansichten (Portfolio, Cash, Profil)
 src/js/sheets.js    Alle Sheets (Transaktionen, Umbuchen, Suche, …)
+src/js/newlayout.js Aktuelles Layout: Portfolio, Watchlist, Suche, Heatmaps, Derivate, Layout-Umschaltung
 src/js/app.js       Rendering (DOM-Abgleich, Übergänge), Events, Sheet-Stack
 tools/              Logo-Import und Deployment
 ```

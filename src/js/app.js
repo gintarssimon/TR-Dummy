@@ -162,7 +162,7 @@ function transitionMain(html, fromKey, toKey) {
     inn = [{ opacity: 0 }, { opacity: 1 }];
     dur = 360;
   } else {
-    const deeper = /:(all|overview)$/.test(fromKey);
+    const deeper = /:(all|overview)(:|$)/.test(fromKey);
     out = deeper ? [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.955)' }] : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(34px)' }];
     inn = deeper ? [{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'translateY(0)' }] : [{ opacity: 0, transform: 'scale(.955)' }, { opacity: 1, transform: 'scale(1)' }];
     dur = 400;
@@ -181,6 +181,7 @@ function renderMain() {
     else morphInto($head, head);
     cache.head = head;
   }
+  $main.classList.toggle('has-notice', NEW() && ui.notice);
   const key = mainViewKey();
   const body = viewMain();
   if (cache.key === null) $view.innerHTML = body;
@@ -265,11 +266,13 @@ function renderSheets() {
   });
   // die Ebene darunter tritt zurück, solange ein Sheet offen ist
   $main.classList.toggle('behind', ui.sheets.length > 0);
+  syncSnap($sheets);
 }
 
 function render() {
   renderMain();
   renderSheets();
+  syncSnap($main);
   const note = document.getElementById('note-seed');
   if (note) note.textContent = 'Seed ' + S.seed;
 }
@@ -357,6 +360,62 @@ function openDemoMenu() {
 }
 
 const ACTIONS = {
+  /* Layout-Umschaltung und Elemente des aktuellen Layouts */
+  setLayout(d) {
+    if (ui.layout === d.v) return;
+    ui.layout = d.v;
+    saveLayoutPrefs();
+    render();
+    toast(d.v === 'new' ? 'Aktuelles Layout' : 'Vorheriges Layout');
+  },
+  toggleNotice() {
+    ui.notice = !ui.notice;
+    saveLayoutPrefs();
+    render();
+  },
+  promoClose() {
+    S.promoClosed = true;
+    save();
+    render();
+  },
+  promoReset() {
+    S.promoClosed = false;
+    save();
+    render();
+  },
+  promoSubs() {
+    ui.tab = 'cash';
+    ui.cashAcc = 'all';
+    render();
+  },
+  searchSeg(d, sheet) {
+    sheet.p.seg = d.seg;
+    renderSheets();
+  },
+  derivs(d) {
+    openSheet('derivs', { u: d.u, tab: 'ko', side: 'long', asc: true, lev: 0 });
+  },
+  derivTab(d, sheet) {
+    Object.assign(sheet.p, { tab: d.tab, lev: 0 });
+    renderSheets();
+  },
+  derivSide(d, sheet) {
+    sheet.p.side = d.side;
+    renderSheets();
+  },
+  derivSort(d, sheet) {
+    sheet.p.asc = !sheet.p.asc;
+    renderSheets();
+  },
+  derivStep(d, sheet) {
+    const i = DV_STEPS.indexOf(sheet.p.lev);
+    sheet.p.lev = DV_STEPS[clamp((i < 0 ? 0 : i) + +d.d, 0, DV_STEPS.length - 1)];
+    renderSheets();
+    const node = sheetNode(sheet);
+    const hit = node && node.querySelector('.dv-row.hit');
+    if (hit) hit.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+    else if (node && !sheet.p.lev) node.children[1].scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  },
   /** Verstecktes Demo-Menü: 5× schnell auf den Namen im Profil tippen (oder lange drücken). */
   secretTap() {
     const now = Date.now();
@@ -940,6 +999,7 @@ function init() {
   } catch (e) {
     /* ignore */
   }
+  loadLayoutPrefs();
   mountLogoSprite();
   mountMain();
   bindEvents();
@@ -947,6 +1007,16 @@ function init() {
   hideSplash();
   tickClock();
   setInterval(tickClock, 15000);
+  // Banner im aktuellen Layout wechselt alle 5 Sekunden
+  setInterval(() => {
+    if (!NEW() || S.promoClosed || ui.tab !== 'portfolio' || ui.pfOverview || ui.sheets.length || document.hidden) return;
+    ui.promoIdx++;
+    renderMain();
+  }, 5000);
+  // Heatmap-Seiten: sichtbare Seite hervorheben
+  document.getElementById('app').addEventListener('scroll', (e) => {
+    if (e.target.matches && e.target.matches('[data-snap]')) syncSnap(e.target.parentNode);
+  }, true);
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -679,7 +679,7 @@ SHEETS.instrument = {
       <div class="ob-card"><i class="ob-ic">${ICON.swirl}</i><span><b>Bestpreis</b><small>${ms.open ? 'Geld ' + f.cols[f.cols.length - 2][2][1] + ' · Brief ' + f.cols[f.cols.length - 2][3][1] : 'Öffnet um 7:30 Uhr'}</small></span></div>
       <p class="legal tight">Aggregation aller relevanten Börsen mit handelbaren Kursen. Erfahre mehr über <b>Bestpreis</b>.</p>
       ${f.long
-        ? `<div class="sec"><div class="sec-link"><h2>Derivate</h2>${ICON.chevRight}</div></div>
+        ? `<div class="sec"><button class="sec-link" data-a="derivs" data-u="${ins.id}"><h2>Derivate</h2>${ICON.chevRight}</button></div>
            <div class="ls"><div class="ls-long" style="width:${Math.max(34, f.long)}%"><span>Long</span><b>${pct0(f.long)}</b></div>
            <div class="ls-short"><i style="width:${Math.max(9, 100 - f.long)}%"></i><span>Short${NBSP}${NBSP}<em>${pct0(100 - f.long)}</em></span></div></div>
            <p class="legal tight">Handelsvolumen der letzten 7 Tage</p>`
@@ -852,6 +852,11 @@ SHEETS.demo = {
     const radio = (on) => `<span class="row-end"><i class="radio ${on ? 'on' : ''}">${on ? ICON.check : ''}</i></span>`;
     const custom = cur && !DEPOT_RANGES.some(isCur);
     return `${shTitle('Demo-Einstellungen', 'Nur für die Präsentation – nicht Teil des Konzepts.')}
+      <div class="sec"><h2>Layout</h2></div>
+      <button class="row slim" data-key="ly-new" data-a="setLayout" data-v="new"><span class="row-main"><b>Aktuelles Layout</b><small>Mit Heatmaps, Sparklines und Makro-Suche</small></span>${radio(ui.layout === 'new')}</button>
+      <button class="row slim" data-key="ly-old" data-a="setLayout" data-v="old"><span class="row-main"><b>Vorheriges Layout</b><small>Wie bisher</small></span>${radio(ui.layout === 'old')}</button>
+      ${ui.layout === 'new' ? toggleRow('Hinweis oben', '„Herkunft deines Vermögens“ einblenden', ui.notice, 'toggleNotice') : ''}
+      ${ui.layout === 'new' && S.promoClosed ? `<div class="btn-line"><button class="chip" data-a="promoReset">${ICON.g_reset} Banner im Portfolio wieder einblenden</button></div>` : ''}
       <div class="sec"><h2>Depotwert</h2><span class="sec-btn">${num(pfValue('brokerage'))}</span></div>
       <button class="row slim" data-key="dr-std" data-a="depotRange" data-i="-1"><span class="row-main"><b>Zufällig</b><small>Standardwerte der Zufallsdaten</small></span>${radio(!cur)}</button>
       ${DEPOT_RANGES.map((r, i) => `<button class="row slim" data-key="dr-${i}" data-a="depotRange" data-i="${i}"><span class="row-main"><b>${rangeLabel({ min: r[0], max: r[1] })}</b></span>${radio(isCur(r))}</button>`).join('')}

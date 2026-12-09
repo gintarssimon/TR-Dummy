@@ -10,15 +10,19 @@ const ui = {
   tf: 'max',
   sort: 'buy',
   abs: false, // Veränderungen als absolute €-Werte statt in Prozent
+  layout: 'new', // 'new' = aktuelles Layout, 'old' = vorheriges (Demo-Menü)
+  notice: true, // Hinweis „Herkunft deines Vermögens“ im aktuellen Layout
+  promoIdx: 0,
   sheets: [],
 };
 
 const TAB_ORDER = { portfolio: 0, cash: 1, profile: 2 };
 /** Schlüssel der aktuellen Hauptansicht – wechselt er, wird animiert umgeblendet statt nur aktualisiert. */
 function mainViewKey() {
-  if (ui.tab === 'portfolio') return 'portfolio:' + (ui.pfOverview ? 'overview' : ui.pfAcc);
-  if (ui.tab === 'cash') return 'cash:' + ui.cashAcc;
-  return 'profile';
+  const L = ':' + ui.layout;
+  if (ui.tab === 'portfolio') return 'portfolio:' + (ui.pfOverview ? 'overview' : ui.pfAcc) + L;
+  if (ui.tab === 'cash') return 'cash:' + ui.cashAcc + L;
+  return 'profile' + L;
 }
 
 /* ---------- Bausteine ---------- */
@@ -104,11 +108,11 @@ function goalBar(a) {
     <div class="goal-meta"><span>${pct0(Math.floor(p * 100))} von ${eur0(a.goal)}</span><span>${p >= 1 ? 'Ziel erreicht' : 'Noch ' + eur(a.goal - a.balance)}</span></div></div>`;
 }
 
-const tfHTML = (cur, action) => `<div class="tf">${TF_LIST.map(([k, l]) => `<button class="${k === cur ? 'on' : ''}" data-a="${action}" data-tf="${k}">${l}</button>`).join('')}</div>`;
+const tfHTML = (cur, action) => `<div class="tf ${NEW() ? 'v2' : ''}">${TF_LIST.map(([k, l]) => `<button class="${k === cur ? 'on' : ''}" data-a="${action}" data-tf="${k}">${l}</button>`).join('')}</div>`;
 
 function headerHTML() {
   const on = (t) => (ui.tab === t ? 'on' : '');
-  return `<header class="top">
+  return `${noticeHTML()}<header class="top">
     <nav class="tabs">
       <button class="tab ${on('portfolio')}" data-a="tab" data-tab="portfolio">Portfolio</button>
       <button class="tab ${on('cash')}" data-a="tab" data-tab="cash">Cash</button>
@@ -127,7 +131,7 @@ const bottomBarHTML = () => `<div class="bottombar">
 function pfCardsHTML() {
   const planSum = sum(S.plans, (p) => p.amount);
   return `<div class="cards" data-scroll="pfcards">
-    <button class="card" data-a="sheet" data-sheet="watchlist"><span class="card-l">Watchlist</span><span class="card-v">${S.watchlist.length}</span></button>
+    ${NEW() ? '' : `<button class="card" data-a="sheet" data-sheet="watchlist"><span class="card-l">Watchlist</span><span class="card-v">${S.watchlist.length}</span></button>`}
     <button class="card" data-a="sheet" data-sheet="plans"><span class="card-l">Sparpläne</span><span class="card-v">${planSum ? eurCompact(planSum) : '<i class="card-plus">' + ICON.plus + '</i>'}</span></button>
     <button class="card" data-a="sheet" data-sheet="orders"><span class="card-l">Order</span><i class="card-plus">${ICON.plus}</i></button>
     <button class="card" data-a="sheet" data-sheet="analytics"><span class="card-l">Analytics</span><i class="card-pie"></i></button>
@@ -138,7 +142,7 @@ function positionRow(p) {
   const ins = INSTR[p.iid];
   const pct = ui.sort === 'buy' ? posPerf(p) : S.market[p.iid].day;
   return `<button class="row" data-key="pos-${ins.id}" data-a="instrument" data-iid="${ins.id}">
-    <span class="row-ic">${insIcon(ins)}</span>
+    <span class="row-ic">${posIcon(ins)}</span>
     <span class="row-main"><b>${esc(ins.name)}</b><small>${num(p.value)}</small></span>
     <span class="row-end">${chgHTML(pct, ui.sort === 'buy' ? p.value - p.invested : p.value - p.value / (1 + pct / 100))}</span>
   </button>`;
@@ -149,7 +153,7 @@ function viewPortfolio() {
   const A = PF_ACCOUNTS.find((a) => a.id === ui.pfAcc) || PF_ACCOUNTS[0];
   const pos = positionsOf(A.id).slice().sort((a, b) => b.value - a.value);
   const total = sum(pos, (p) => p.value);
-  const label = `<button class="hero-label" data-a="pfOverview"><span>${A.name}</span><span class="hero-chev">${ICON.chevDown}</span></button>`;
+  const label = heroLabel(A.name, 'data-a="pfOverview"');
 
   if (!pos.length && A.promoTitle) {
     return `<div class="hero">${label}<div class="hero-line"><span class="hero-amount">${eur(0)}</span></div></div>
@@ -161,6 +165,7 @@ function viewPortfolio() {
   }
 
   const series = pfSeries(A.id, ui.tf);
+  if (NEW()) return viewPortfolioNew(A, pos, total, label, series);
   return `<div data-chart-root>
       <div class="hero">${label}
         <div class="hero-line">${num(total, 'hero-amount', 'data-chart-amount')}<span class="hero-delta" data-chart-delta data-a="toggleAbs">${deltaHTML(series.pct, total - series.base)}</span><span class="hero-date" data-chart-date></span></div>
@@ -177,7 +182,7 @@ function viewPortfolio() {
 function viewPortfolioOverview() {
   const total = pfValue();
   return `<div class="hero">
-      <button class="hero-label" data-a="pfOverview"><span>Portfolio</span><span class="hero-chev flip">${ICON.chevDown}</span></button>
+      ${heroLabel('Portfolio', 'data-a="pfOverview"', true)}
       <div class="hero-line">${num(total, 'hero-amount')}</div>
     </div>
     ${pfCardsHTML()}
@@ -256,7 +261,7 @@ function viewCashOverview() {
 }
 
 function viewCashAccount(a) {
-  const label = `<button class="hero-label" data-a="cashAcc" data-id="all"><span>${esc(a.name)}</span><span class="hero-chev">${ICON.chevDown}</span></button>`;
+  const label = heroLabel(esc(a.name), 'data-a="cashAcc" data-id="all"');
   const empty = !a.main && !txFor(a.id).length;
   return `<div class="hero">${label}
       <div class="hero-line">${num(a.balance, 'hero-amount')}</div>
