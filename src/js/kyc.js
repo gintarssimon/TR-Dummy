@@ -7,6 +7,7 @@
  * ========================================================================== */
 
 const LS_KYC = 'cash-unterkonten-kyc';
+const LS_KYC_MODE = 'cash-unterkonten-kyc-modus';
 
 const KYC_SOURCES = [
   { id: 'salary', label: 'Gehalt und Ersparnisse', ask: 'Bitte lade dafür Nachweise hoch, zum Beispiel deine Gehaltsabrechnungen der letzten Monate oder Kontoauszüge, auf denen der Vermögensaufbau zu sehen ist.', docs: ['Gehaltsabrechnungen_2026.pdf', 'Kontoauszuege_12_Monate.pdf'] },
@@ -20,13 +21,16 @@ const KYC_SOURCES = [
 function loadKycPref() {
   try {
     ui.notice = localStorage.getItem(LS_KYC) === '1';
+    ui.kycEndless = localStorage.getItem(LS_KYC_MODE) === 'endless';
   } catch (e) {
     ui.notice = false;
+    ui.kycEndless = false;
   }
 }
 function saveKycPref() {
   try {
     localStorage.setItem(LS_KYC, ui.notice ? '1' : '0');
+    localStorage.setItem(LS_KYC_MODE, ui.kycEndless ? 'endless' : 'normal');
   } catch (e) {
     /* ignore */
   }
@@ -42,8 +46,52 @@ const kycBusy = () => !!(S.kyc && S.kyc.queue && S.kyc.queue.length);
 function noticeHTML() {
   if (!ui.notice) return '';
   const st = kycStatus();
-  const text = st === 'done' ? 'Herkunft deines Vermögens bestätigt' : st === 'review' ? 'Nachweis zur Herkunft wird geprüft' : 'Herkunft deines Vermögens angeben';
+  const more = st === 'open' && S.kyc && S.kyc.round > 0;
+  const text = st === 'done' ? 'Herkunft deines Vermögens bestätigt' : st === 'review' ? 'Nachweis zur Herkunft wird geprüft' : more ? 'Weitere Nachweise erforderlich' : 'Herkunft deines Vermögens angeben';
   return `<button class="notice st-${st}" data-a="kycOpen"><i>${st === 'done' ? ICON.check : ICON.g_chat}</i><span>${text}</span></button>`;
+}
+
+/* ---------- Modus „Support gibt sich nie zufrieden“ ----------
+ * Jede Antwort zieht eine neue, zunehmend absurde Nachforderung nach sich. Nach dem letzten Eintrag
+ * beginnt der Vorgang „aus technischen Gründen“ von vorn. Beenden lässt sich das nur über das Demo-Menü. */
+
+const KYC_ENDLESS = [
+  { say: ['Danke! Wir benötigen allerdings noch einen Nachweis über die Herkunft der Mittel, aus denen dieses Vermögen ursprünglich entstanden ist.'], doc: 'Herkunft_der_Herkunft.pdf' },
+  { say: ['Danke. Bitte schick uns außerdem lückenlos die Kontoauszüge der letzten zehn Jahre, von allen Konten, die du je hattest.'], doc: 'Kontoauszuege_2016-2026.pdf' },
+  { say: ['Super, fast geschafft! Auf Seite 214 ist eine Kartenzahlung über 12,80 € mit dem Verwendungszweck „Pizza Funghi“. Kannst du uns dazu bitte einen Beleg senden?'], doc: 'Kassenbon_Pizza_Funghi.pdf' },
+  { say: ['Danke für den Kassenbon. Leider ist er nicht notariell beglaubigt. Bitte reiche ihn beglaubigt nach.'], doc: 'Kassenbon_Pizza_beglaubigt.pdf' },
+  { say: ['Prima. Jetzt fehlt nur noch ein Nachweis, woher das Geld für die Pizza stammt.'], doc: 'Herkunft_Pizzageld.pdf' },
+  { say: ['Das Dokument ist leider im falschen Format. Wir akzeptieren nur PDF/A-3 in Graustufen, höchstens 2 MB, mit genau 2,5 cm Seitenrand.'], doc: 'Herkunft_Pizzageld_PDF-A-3_grau.pdf' },
+  { say: ['Danke! Bitte schick uns noch ein Foto, auf dem du das Dokument in der Hand hältst. Bei Tageslicht und mit neutralem Gesichtsausdruck.'], doc: 'Foto_mit_Dokument.jpg' },
+  { say: ['Auf dem Foto lächelst du leider ganz leicht. Bitte noch einmal mit wirklich neutralem Gesichtsausdruck.'], doc: 'Foto_mit_Dokument_neutral.jpg' },
+  { say: ['Danke! Erklär uns bitte zusätzlich in höchstens drei Zeichen, warum du so viel Geld hast.'], text: true },
+  { say: ['Vielen Dank. Zur Sicherheit benötigen wir noch die Geburtsurkunde deiner Großmutter, in Kopie und im Original.'], doc: 'Geburtsurkunde_Oma.pdf' },
+  { say: ['Wir haben deinen Fall an unsere Fachabteilung weitergeleitet.', 'Die Fachabteilung hat geantwortet: Bitte schick alles noch einmal, diesmal in umgekehrter Reihenfolge.'], doc: 'Alles_nochmal_rueckwaerts.zip' },
+  { say: ['Danke! Aus technischen Gründen müssen wir den Vorgang leider neu starten.', 'Woher stammt der Großteil deines Vermögens?'], restart: true },
+];
+const KYC_COMPLAIN = [
+  { say: 'Das verstehe ich total, und vielen Dank für deine Geduld! Leider sind wir gesetzlich verpflichtet, ganz genau hinzuschauen. Den letzten Nachweis bräuchten wir trotzdem noch.' },
+  { say: 'Absolut nachvollziehbar! Es ist wirklich nur noch dieser eine Nachweis. Versprochen.' },
+  { say: 'Ich habe deinen Hinweis an die Fachabteilung weitergegeben. Sie bittet um einen Nachweis, dass du bereits alles geschickt hast.', doc: 'Nachweis_dass_alles_geschickt.pdf' },
+  { say: 'Danke für dein Feedback! Ich habe es als Beschwerde erfasst. Für die Bearbeitung der Beschwerde benötigen wir noch einen Nachweis über die Herkunft deines Vermögens.' },
+];
+const KYC_HOWLONG = [
+  'Wir sind fast fertig! Schätzungsweise fehlen noch drei bis fünf Nachweise.',
+  'Nicht mehr lange. Schätzungsweise noch fünf bis elf Nachweise.',
+  'Das hängt ganz von dir ab! Aktuell rechnen wir mit noch zwölf bis vierzig Nachweisen.',
+  'Laut System bist du schon bei 97 %. Die letzten 3 % dauern erfahrungsgemäß am längsten.',
+];
+const isEndless = () => !!ui.kycEndless;
+
+/** Nächste Nachforderung im Endlos-Modus. */
+function kycEndlessNext(prefix) {
+  const k = S.kyc;
+  const e = KYC_ENDLESS[(k.round || 0) % KYC_ENDLESS.length];
+  k.round = (k.round || 0) + 1;
+  k.want = e.doc || null;
+  k.step = e.restart ? 'source' : e.text ? 'short' : 'docs';
+  if (e.restart) k.restarts = (k.restarts || 0) + 1;
+  kycSay((prefix ? [prefix] : []).concat(e.say));
 }
 
 /* ---------- Ablauf ---------- */
@@ -96,6 +144,8 @@ function kycQuickReplies() {
   const k = S.kyc;
   if (!k || kycBusy()) return [];
   if (k.step === 'source') return KYC_SOURCES.map((s) => ({ a: 'kycSource', id: s.id, label: s.label }));
+  if (k.step === 'short') return [{ a: 'kycShort', id: '???', label: '???' }, { a: 'kycShort', id: 'Glück', label: 'Glück' }];
+  if (k.step === 'docs' && isEndless() && k.docs) return [{ a: 'kycUpload', label: 'Dokument hochladen' }, { a: 'kycComplain', label: 'Ich habe doch schon alles geschickt' }, { a: 'kycHowLong', label: 'Wie lange dauert das noch?' }];
   if (k.step === 'docs') return k.docs ? [{ a: 'kycUpload', label: 'Weiteres Dokument hochladen' }, { a: 'kycFinish', label: 'Das war alles' }] : [{ a: 'kycUpload', label: 'Dokument hochladen' }];
   if (k.step === 'review') return [{ a: 'kycAsk', label: 'Wie lange dauert die Prüfung?' }];
   if (k.step === 'done') return [{ a: 'kycThanks', label: 'Danke!' }];
@@ -108,7 +158,7 @@ function msgHTML(m) {
   // ältere Nachrichten ohne Einblend-Animation (z. B. beim erneuten Öffnen des Chats)
   const seen = Date.now() - m.ts > 2500 ? 'seen' : '';
   if (m.kind === 'doc') {
-    return `<div class="msg me doc ${seen}" data-key="m${m.id}"><i class="msg-doc">${ICON.g_doc}</i><span class="msg-info"><b>${esc(m.text)}</b><small>PDF · ${m.size}</small><em class="msg-bar"><u></u></em></span><span class="msg-ok">${ICON.check}</span></div>`;
+    return `<div class="msg me doc ${seen}" data-key="m${m.id}"><i class="msg-doc">${ICON.g_doc}</i><span class="msg-info"><b>${esc(m.text)}</b><small>${(m.text.split('.').pop() || 'pdf').toUpperCase()} · ${m.size}</small><em class="msg-bar"><u></u></em></span><span class="msg-ok">${ICON.check}</span></div>`;
   }
   return `<div class="msg ${m.from} ${seen}" data-key="m${m.id}"><span>${esc(m.text)}</span><small>${timeShort(m.ts)}</small></div>`;
 }
@@ -157,16 +207,32 @@ const KYC_ACTIONS = {
   },
   kycUpload() {
     if (kycBusy()) return;
+    if (isEndless() && S.kyc.round > 0) {
+      const name = S.kyc.want || kycSource().docs[0];
+      const R = makeRand(hashStr(S.seed + '|doc|' + S.kyc.docs));
+      kycPush('me', name, { kind: 'doc', size: nf01.format(R.f(0.3, 3.8)) + ' MB' });
+      S.kyc.docs++;
+      kycEndlessNext();
+      return;
+    }
     const src = kycSource();
     const name = src.docs[Math.min(S.kyc.docs, src.docs.length - 1)].replace(/\.pdf$/, S.kyc.docs >= src.docs.length ? '_' + (S.kyc.docs + 1) + '.pdf' : '.pdf');
     const R = makeRand(hashStr(S.seed + '|doc|' + S.kyc.docs));
     kycPush('me', name, { kind: 'doc', size: nf01.format(R.f(0.3, 3.8)) + ' MB' });
     S.kyc.docs++;
+    if (isEndless()) {
+      kycEndlessNext(`Danke, ${name} ist angekommen.`);
+      return;
+    }
     kycSay([(S.kyc.docs === 1 ? `Danke, ${name} ist angekommen.` : 'Danke, ist ebenfalls angekommen.') + ' Hast du weitere Nachweise, oder war das alles?']);
   },
   kycFinish() {
     if (kycBusy()) return;
     kycPush('me', 'Das war alles.');
+    if (isEndless()) {
+      kycEndlessNext('Danke! Bevor wir mit der Prüfung starten können, brauchen wir noch eine Kleinigkeit.');
+      return;
+    }
     S.kyc.step = 'review';
     S.kyc.status = 'review';
     kycSay(['Perfekt, vielen Dank! Wir prüfen deine Unterlagen in der Regel innerhalb von 1 bis 3 Werktagen und melden uns hier im Chat.', 'Bis dahin kannst du die App ganz normal nutzen.']);
@@ -181,13 +247,42 @@ const KYC_ACTIONS = {
     kycPush('me', 'Danke!');
     kycSay(['Sehr gern! Wenn du noch Fragen hast, schreib uns einfach jederzeit.']);
   },
-  kycSend(d, sheet) {
-    const text = ((sheet && sheet.p.msg) || '').trim();
+  kycComplain() {
+    if (kycBusy()) return;
+    const k = S.kyc;
+    kycPush('me', 'Ich habe doch schon alles geschickt.');
+    const c = KYC_COMPLAIN[(k.complaints || 0) % KYC_COMPLAIN.length];
+    k.complaints = (k.complaints || 0) + 1;
+    if (c.doc) k.want = c.doc;
+    kycSay([c.say]);
+  },
+  kycHowLong() {
+    if (kycBusy()) return;
+    const k = S.kyc;
+    kycPush('me', 'Wie lange dauert das noch?');
+    kycSay([KYC_HOWLONG[(k.asks || 0) % KYC_HOWLONG.length]]);
+    k.asks = (k.asks || 0) + 1;
+  },
+  kycShort(d, sheet) {
+    if (kycBusy()) return;
+    KYC_ACTIONS.kycSend({}, sheet, d.id);
+  },
+  kycEndlessToggle() {
+    ui.kycEndless = !ui.kycEndless;
+    saveKycPref();
+    render();
+  },
+  kycSend(d, sheet, preset) {
+    const text = (preset || (sheet && sheet.p.msg) || '').trim();
     if (!text || !S.kyc || kycBusy()) return;
-    sheet.p.msg = '';
+    if (!preset && sheet) sheet.p.msg = '';
     kycPush('me', text);
     const k = S.kyc;
-    if (k.step === 'other') {
+    if (k.step === 'short') {
+      const n = Array.from(text).length;
+      if (n <= 3) kycEndlessNext('Danke, das hilft uns sehr.');
+      else kycSay([`Das sind leider ${n} Zeichen. Bitte versuch es noch einmal mit höchstens drei.`]);
+    } else if (k.step === 'other') {
       k.step = 'docs';
       kycSay([kycSource().ask]);
     } else if (k.step === 'source') {
@@ -210,7 +305,8 @@ const KYC_ACTIONS = {
     render();
   },
   kycApprove() {
-    if (!S.kyc || kycBusy()) return;
+    if (!S.kyc || S.kyc.status === 'done') return;
+    S.kyc.queue.length = 0;
     S.kyc.step = 'done';
     S.kyc.status = 'done';
     kycSay(['Gute Nachrichten: Wir haben deine Unterlagen geprüft, alles ist in Ordnung. Danke für deine Unterstützung!']);

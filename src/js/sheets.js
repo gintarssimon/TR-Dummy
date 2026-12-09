@@ -859,8 +859,9 @@ SHEETS.demo = {
       <div class="sec"><h2>Herkunft des Vermögens</h2></div>
       ${toggleRow('Anfrage einblenden', 'Hinweis oben im Kopf und Chat mit dem Kundenservice, der einen Nachweis anfordert', ui.notice, 'kycToggle')}
       ${ui.notice
-        ? `<p class="demo-note">Status: ${{ open: S.kyc ? 'Antwort erforderlich' : 'Noch nicht geöffnet', review: 'In Prüfung', done: 'Abgeschlossen' }[kycStatus()]}</p>
-           <div class="btn-line">${kycStatus() === 'review' ? `<button class="chip" data-a="kycApprove">${ICON.check} Prüfung abschließen</button>` : ''}${S.kyc ? `<button class="chip" data-a="kycReset">${ICON.g_reset} Anfrage zurücksetzen</button>` : ''}</div>`
+        ? `${toggleRow('Support gibt sich nie zufrieden', 'Fordert nach jedem Nachweis einen weiteren an, zunehmend absurd. Beenden mit „Prüfung abschließen“.', ui.kycEndless, 'kycEndlessToggle')}
+           <p class="demo-note">Status: ${{ open: S.kyc ? 'Antwort erforderlich' : 'Noch nicht geöffnet', review: 'In Prüfung', done: 'Abgeschlossen' }[kycStatus()]}${S.kyc && S.kyc.round ? ' · ' + S.kyc.round + ' Nachforderungen' : ''}</p>
+           <div class="btn-line">${S.kyc && kycStatus() !== 'done' ? `<button class="chip" data-a="kycApprove">${ICON.check} Prüfung abschließen</button>` : ''}${S.kyc ? `<button class="chip" data-a="kycReset">${ICON.g_reset} Anfrage zurücksetzen</button>` : ''}</div>`
         : ''}
       <div class="sec"><h2>Depotwert</h2><span class="sec-btn">${num(pfValue('brokerage'))}</span></div>
       <button class="row slim" data-key="dr-std" data-a="depotRange" data-i="-1"><span class="row-main"><b>Zufällig</b><small>Standardwerte der Zufallsdaten</small></span>${radio(!cur)}</button>

@@ -19,6 +19,7 @@ Alle Namen, Beträge, Kurse und IBANs sind zufällig erzeugt. Es gibt kein Login
   - **Depotwert:** Bereich wählen (100 € – 1.000 € bis 1 – 10 Mio. €) oder einen eigenen Von–bis-Bereich eingeben; gleiche Werte ergeben einen festen Betrag. Die Positionen werden passend neu zusammengestellt (größere Depots haben mehr Titel), der Sparplan wird mitskaliert. „Neuer Wert im Bereich“ würfelt einen anderen Betrag. Die Wahl bleibt gespeichert und gilt auch für neue Zufallsdaten.
   - **Layout:** „Aktuelles Layout“ (Standard) oder „Vorheriges Layout“. Die Wahl bleibt gespeichert. Im aktuellen Layout lässt sich außerdem ein geschlossenes Banner wieder einblenden.
   - **Herkunft des Vermögens** (standardmäßig aus): Blendet oben den Hinweis „Herkunft deines Vermögens angeben“ ein. Ein Tipp darauf (oder auf „Kundenservice“ im Profil) öffnet einen Chat: Der Support nennt bei größeren Beträgen dein Gesamtvermögen, fragt nach der Herkunft (Gehalt, Erbschaft, Immobilie, Unternehmen, Krypto, Sonstiges) und bittet um Nachweise. Das Hochladen ist nur simuliert – es öffnet sich keine Dateiauswahl, es werden keine Dokumente gespeichert. Danach steht die Anfrage auf „In Prüfung“; im Menü lässt sich die Prüfung abschließen oder die Anfrage zurücksetzen. Passt gut zu einem hohen Depotwert.
+    - **Support gibt sich nie zufrieden** (Unterschalter): Nach jedem Nachweis kommt eine neue, zunehmend absurde Nachforderung – zehn Jahre Kontoauszüge, ein beglaubigter Pizza-Kassenbon, ein Foto mit neutralem Gesichtsausdruck, eine Begründung in höchstens drei Zeichen, die Geburtsurkunde der Großmutter … und schließlich ein Neustart „aus technischen Gründen“. Beschwerden und Nachfragen werden freundlich, aber folgenlos beantwortet. Beenden lässt sich das nur über „Prüfung abschließen“ im Menü.
   - **Neue Zufallsdaten**, **Ohne Unterkonten starten** (Einstieg ins Feature: nur Hauptkonto + Hinweiskarte) und **Kartenzahlung simulieren**.
 - Mit `index.html?seed=1234` lässt sich ein fester Datensatz erzwingen (gleicher Seed = gleiche Namen und Zahlen).
 
@@ -63,6 +64,10 @@ Das **aktuelle Layout** bildet den Stand der App ab Dezember 2026 nach:
 - **Derivate** (neu, aus der Suche und aus jeder Einzelwert-Ansicht): Knock-Outs, Optionsscheine und Faktoren, Long/Short, Sortierung nach Hebel und Hebel-Schritte über −/+. Alle Produkte sind erfunden und nicht handelbar.
 
 Das **vorherige Layout** ist unverändert erhalten und lässt sich jederzeit im versteckten Demo-Menü wieder einschalten.
+
+## Schriftgrößen
+
+Die Schriftgrößen sind an deinen Screenshots ausgemessen (gleiche Texte, gleiche Bildbreite von 1080 px, umgerechnet auf 412 px Bildschirmbreite). Im Mittel weichen sie weniger als 1 % ab, keine Stelle mehr als 3 %. `docs/vergleich-schrift.png` zeigt Original und Prototyp nebeneinander.
 
 ## Logo
 

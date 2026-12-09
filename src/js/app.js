@@ -262,16 +262,16 @@ function renderSheets() {
       requestAnimationFrame(() => node.classList.remove('enter'));
     }
     node.classList.toggle('under', i < ui.sheets.length - 1);
+    // Chat: am Ende „kleben“, solange man unten ist; neue Nachrichten scrollen immer nach unten
+    const sc = node.children[1];
+    const stick = sheet.type === 'kyc' && (node._n === undefined || sc.scrollHeight - sc.clientHeight - sc.scrollTop < 140);
     renderSheetNode(sheet, node);
-    // Chat: bei neuen Nachrichten nach unten scrollen
     if (sheet.type === 'kyc') {
-      const sc = node.children[1];
       const n = sc.querySelectorAll('.msg').length;
-      if (node._n !== n) {
-        const smooth = node._n !== undefined && !reduceMotion();
-        node._n = n;
-        requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }));
-      }
+      const changed = node._n !== n;
+      const smooth = changed && node._n !== undefined && !reduceMotion();
+      node._n = n;
+      if (changed || stick) requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }));
     }
   });
   // die Ebene darunter tritt zurück, solange ein Sheet offen ist
