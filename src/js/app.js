@@ -181,7 +181,7 @@ function renderMain() {
     else morphInto($head, head);
     cache.head = head;
   }
-  $main.classList.toggle('has-notice', NEW() && ui.notice);
+  $main.classList.toggle('has-notice', ui.notice);
   const key = mainViewKey();
   const body = viewMain();
   if (cache.key === null) $view.innerHTML = body;
@@ -263,6 +263,16 @@ function renderSheets() {
     }
     node.classList.toggle('under', i < ui.sheets.length - 1);
     renderSheetNode(sheet, node);
+    // Chat: bei neuen Nachrichten nach unten scrollen
+    if (sheet.type === 'kyc') {
+      const sc = node.children[1];
+      const n = sc.querySelectorAll('.msg').length;
+      if (node._n !== n) {
+        const smooth = node._n !== undefined && !reduceMotion();
+        node._n = n;
+        requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }));
+      }
+    }
   });
   // die Ebene darunter tritt zurück, solange ein Sheet offen ist
   $main.classList.toggle('behind', ui.sheets.length > 0);
@@ -367,11 +377,6 @@ const ACTIONS = {
     saveLayoutPrefs();
     render();
     toast(d.v === 'new' ? 'Aktuelles Layout' : 'Vorheriges Layout');
-  },
-  toggleNotice() {
-    ui.notice = !ui.notice;
-    saveLayoutPrefs();
-    render();
   },
   promoClose() {
     S.promoClosed = true;
@@ -817,6 +822,7 @@ const ACTIONS = {
     toast('Sparplan gelöscht');
   },
 };
+Object.assign(ACTIONS, KYC_ACTIONS);
 
 /* ---------- Events ---------- */
 
@@ -850,7 +856,13 @@ function bindEvents() {
   });
 
   app.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.matches('input')) e.target.blur();
+    if (e.key !== 'Enter' || !e.target.matches('input')) return;
+    if (e.target.dataset.f === 'msg') {
+      e.preventDefault();
+      ACTIONS.kycSend({}, sheetOf(e.target));
+      return;
+    }
+    e.target.blur();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ui.sheets.length && !ui.sheets[ui.sheets.length - 1].p.done) closeSheet();
@@ -1000,6 +1012,8 @@ function init() {
     /* ignore */
   }
   loadLayoutPrefs();
+  loadKycPref();
+  kycFlush();
   mountLogoSprite();
   mountMain();
   bindEvents();

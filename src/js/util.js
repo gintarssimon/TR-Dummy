@@ -273,3 +273,8 @@ function accentFor(ins) {
   for (let i = 0; i < 20 && linLum(rgb) < 0.17; i++) rgb = rgb.map((c) => Math.round(c + (255 - c) * 0.12));
   return ['rgb(' + rgb.join(',') + ')', linLum(rgb) > 0.42 ? '#000000' : '#ffffff'];
 }
+
+Object.assign(ICON, {
+  g_chat: svg('<path d="M3.200 4.600a1.800 1.800 0 011.800-1.800h6a1.800 1.800 0 011.800 1.800v4.300a1.800 1.800 0 01-1.800 1.800H7.300l-2.900 2.400v-2.400H5a1.800 1.800 0 01-1.800-1.800z" fill="currentColor" stroke="none"/><path d="M5.800 5.800h4.400M5.800 7.800h2.800" stroke="#000" stroke-width="1.200"/>', '16 16', 'stroke-width="1.500"'),
+  send: svg('<path d="M12 19V5.500M6.200 11.200L12 5.400l5.800 5.800"/>', '24 24', 'stroke-width="2.700"'),
+});

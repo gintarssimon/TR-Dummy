@@ -11,7 +11,7 @@ const ui = {
   sort: 'buy',
   abs: false, // Veränderungen als absolute €-Werte statt in Prozent
   layout: 'new', // 'new' = aktuelles Layout, 'old' = vorheriges (Demo-Menü)
-  notice: true, // Hinweis „Herkunft deines Vermögens“ im aktuellen Layout
+  notice: false, // Demo: Anfrage zur Herkunft des Vermögens (Hinweis oben + Chat), standardmäßig aus
   promoIdx: 0,
   sheets: [],
 };
@@ -297,7 +297,7 @@ function viewProfile() {
       <button class="card" data-a="toast" ${na}><span class="card-l">Einladen</span><span class="card-v">Erhalte 20${NBSP}€</span></button>
     </div>
     <div class="sec"><h2>Services</h2></div>
-    ${serviceRow('g_phone', 'Kundenservice', 'Erreiche uns rund um die Uhr', 'toast', na, 'blue')}
+    ${ui.notice ? serviceRow('g_phone', 'Kundenservice', kycStatus() === 'open' ? 'Eine Anfrage wartet auf deine Antwort' : 'Erreiche uns rund um die Uhr', 'kycOpen', '', 'blue') : serviceRow('g_phone', 'Kundenservice', 'Erreiche uns rund um die Uhr', 'toast', na, 'blue')}
     ${serviceRow('g_doc', 'Steuern', 'Steuer ID, Freistellungsauftrag, Verrechnung', 'toast', na)}
     ${serviceRow('g_doc', 'Kontoauszüge', 'Cash, Portfolio, Steuern und mehr', 'sheet', 'data-sheet="konto"')}
     ${serviceRow('g_gear', 'Einstellungen', 'Konto, Sicherheit und mehr', 'toast', na)}

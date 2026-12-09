@@ -855,8 +855,13 @@ SHEETS.demo = {
       <div class="sec"><h2>Layout</h2></div>
       <button class="row slim" data-key="ly-new" data-a="setLayout" data-v="new"><span class="row-main"><b>Aktuelles Layout</b><small>Mit Heatmaps, Sparklines und Makro-Suche</small></span>${radio(ui.layout === 'new')}</button>
       <button class="row slim" data-key="ly-old" data-a="setLayout" data-v="old"><span class="row-main"><b>Vorheriges Layout</b><small>Wie bisher</small></span>${radio(ui.layout === 'old')}</button>
-      ${ui.layout === 'new' ? toggleRow('Hinweis oben', '„Herkunft deines Vermögens“ einblenden', ui.notice, 'toggleNotice') : ''}
       ${ui.layout === 'new' && S.promoClosed ? `<div class="btn-line"><button class="chip" data-a="promoReset">${ICON.g_reset} Banner im Portfolio wieder einblenden</button></div>` : ''}
+      <div class="sec"><h2>Herkunft des Vermögens</h2></div>
+      ${toggleRow('Anfrage einblenden', 'Hinweis oben im Kopf und Chat mit dem Kundenservice, der einen Nachweis anfordert', ui.notice, 'kycToggle')}
+      ${ui.notice
+        ? `<p class="demo-note">Status: ${{ open: S.kyc ? 'Antwort erforderlich' : 'Noch nicht geöffnet', review: 'In Prüfung', done: 'Abgeschlossen' }[kycStatus()]}</p>
+           <div class="btn-line">${kycStatus() === 'review' ? `<button class="chip" data-a="kycApprove">${ICON.check} Prüfung abschließen</button>` : ''}${S.kyc ? `<button class="chip" data-a="kycReset">${ICON.g_reset} Anfrage zurücksetzen</button>` : ''}</div>`
+        : ''}
       <div class="sec"><h2>Depotwert</h2><span class="sec-btn">${num(pfValue('brokerage'))}</span></div>
       <button class="row slim" data-key="dr-std" data-a="depotRange" data-i="-1"><span class="row-main"><b>Zufällig</b><small>Standardwerte der Zufallsdaten</small></span>${radio(!cur)}</button>
       ${DEPOT_RANGES.map((r, i) => `<button class="row slim" data-key="dr-${i}" data-a="depotRange" data-i="${i}"><span class="row-main"><b>${rangeLabel({ min: r[0], max: r[1] })}</b></span>${radio(isCur(r))}</button>`).join('')}

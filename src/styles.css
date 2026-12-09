@@ -615,3 +615,45 @@ button.row:active, .picker:active, .sec-btn:active, button.sec-link:active, butt
   .ins-track { animation: none !important; }
   .insights { overflow-x: auto; }
 }
+
+/* ---------- Demo: Anfrage zur Herkunft des Vermögens (Kundenservice-Chat) ---------- */
+
+.notice.st-review i { background: #ffb340; }
+.notice.st-done i { background: var(--green); }
+.notice.st-done i svg { stroke-width: 3.600; width: 11px; height: 11px; }
+.chat-head { display: flex; align-items: center; gap: 14px; padding: 4px var(--pad) 0; }
+.chat-head .sh-title, .chat-head .sh-sub { padding: 0; }
+.chat-head .sh-sub { margin-top: 2px; font-size: 14.500px; }
+.chat-av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 17px; font-weight: 700; display: grid; place-items: center; }
+.chat { display: flex; flex-direction: column; gap: 8px; padding: 26px calc(var(--pad) - 10px) 8px; }
+.msg-sys { align-self: center; margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.msg { max-width: 82%; padding: 10px 14px 8px; border-radius: 18px; font-size: 15.500px; font-weight: 500; line-height: 1.420; animation: msgIn .42s cubic-bezier(.2, .8, .2, 1) both; }
+.msg.seen, .msg.seen * { animation: none !important; }
+.msg.seen .msg-bar { display: none; }
+.msg small { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; opacity: .55; text-align: right; }
+.msg.agent { align-self: flex-start; background: #1c1c1e; border-bottom-left-radius: 6px; transform-origin: 0 100%; }
+.msg.me { align-self: flex-end; background: #fff; color: #000; border-bottom-right-radius: 6px; transform-origin: 100% 100%; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.msg.typing { display: flex; gap: 5px; padding: 14px 16px; }
+.msg.typing i { width: 7px; height: 7px; border-radius: 50%; background: #8a8a90; animation: typingDot 1.200s ease-in-out infinite; }
+.msg.typing i:nth-child(2) { animation-delay: .15s; }
+.msg.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes typingDot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+.msg.doc { display: flex; align-items: center; gap: 12px; min-width: 236px; padding: 10px 12px; }
+.msg-doc { flex: none; width: 36px; height: 36px; border-radius: 9px; background: #ececee; color: #000; display: grid; place-items: center; }
+.msg-doc svg { width: 20px; height: 20px; }
+.msg-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.msg-info b { font-size: 14.500px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-info small { margin: 0; font-size: 12.500px; text-align: left; opacity: .6; }
+.msg-bar { display: block; height: 3px; margin-top: 2px; border-radius: 2px; background: #e4e4e6; overflow: hidden; animation: barOut .25s ease 1.300s forwards; }
+.msg-bar u { display: block; width: 100%; height: 100%; background: #000; transform-origin: left; animation: barFill 1.200s cubic-bezier(.3, .6, .2, 1) both; }
+@keyframes barFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes barOut { to { opacity: 0; height: 0; margin-top: 0; } }
+.msg-ok { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #000; display: grid; place-items: center; animation: pop .35s cubic-bezier(.2, 1.4, .4, 1) 1.250s both; }
+.msg-ok svg { width: 12px; height: 12px; stroke-width: 3.600; }
+.qr { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; animation: msgIn .4s cubic-bezier(.2, .8, .2, 1) both; }
+.qr .chip { height: auto; min-height: 38px; padding: 8px 14px; background: #1c1c1e; white-space: normal; text-align: left; line-height: 1.300; }
+.sheet-bottom .sq.light { background: #fff; color: #000; }
+.sheet-bottom .sq:disabled { opacity: .35; }
+.sheet-bottom .sq svg { width: 18px; height: 18px; }
+.demo-note { padding: 0 var(--pad); color: var(--muted); font-size: 14px; font-weight: 600; }

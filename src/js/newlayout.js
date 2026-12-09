@@ -6,22 +6,18 @@
  * ========================================================================== */
 
 const LS_LAYOUT = 'cash-unterkonten-layout';
-const LS_NOTICE = 'cash-unterkonten-notice';
 const NEW = () => ui.layout === 'new';
 
 function loadLayoutPrefs() {
   try {
     ui.layout = localStorage.getItem(LS_LAYOUT) === 'old' ? 'old' : 'new';
-    ui.notice = localStorage.getItem(LS_NOTICE) !== '0';
   } catch (e) {
     ui.layout = 'new';
-    ui.notice = true;
   }
 }
 function saveLayoutPrefs() {
   try {
     localStorage.setItem(LS_LAYOUT, ui.layout);
-    localStorage.setItem(LS_NOTICE, ui.notice ? '1' : '0');
   } catch (e) {
     /* ignore */
   }
@@ -35,11 +31,6 @@ function heroChev(flip) {
     : `<span class="hero-chev ${flip ? 'flip' : ''}">${ICON.chevDown}</span>`;
 }
 const heroLabel = (text, attrs, flip) => `<button class="hero-label ${NEW() ? 'v2' : ''}" ${attrs}><span>${text}</span>${heroChev(flip)}</button>`;
-
-function noticeHTML() {
-  if (!NEW() || !ui.notice) return '';
-  return `<button class="notice" data-a="toast" data-msg="Herkunft deines Vermögens: in der Demo nicht verfügbar"><i>${ICON.g_doc}</i><span>Herkunft deines Vermögens angeben</span></button>`;
-}
 
 /** Kleines Symbol, das bei Positionen mit aktivem Sparplan am Logo hängt. */
 function posIcon(ins) {

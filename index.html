@@ -630,6 +630,48 @@ button.row:active, .picker:active, .sec-btn:active, button.sec-link:active, butt
   .ins-track { animation: none !important; }
   .insights { overflow-x: auto; }
 }
+
+/* ---------- Demo: Anfrage zur Herkunft des Vermögens (Kundenservice-Chat) ---------- */
+
+.notice.st-review i { background: #ffb340; }
+.notice.st-done i { background: var(--green); }
+.notice.st-done i svg { stroke-width: 3.600; width: 11px; height: 11px; }
+.chat-head { display: flex; align-items: center; gap: 14px; padding: 4px var(--pad) 0; }
+.chat-head .sh-title, .chat-head .sh-sub { padding: 0; }
+.chat-head .sh-sub { margin-top: 2px; font-size: 14.500px; }
+.chat-av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 17px; font-weight: 700; display: grid; place-items: center; }
+.chat { display: flex; flex-direction: column; gap: 8px; padding: 26px calc(var(--pad) - 10px) 8px; }
+.msg-sys { align-self: center; margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.msg { max-width: 82%; padding: 10px 14px 8px; border-radius: 18px; font-size: 15.500px; font-weight: 500; line-height: 1.420; animation: msgIn .42s cubic-bezier(.2, .8, .2, 1) both; }
+.msg.seen, .msg.seen * { animation: none !important; }
+.msg.seen .msg-bar { display: none; }
+.msg small { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; opacity: .55; text-align: right; }
+.msg.agent { align-self: flex-start; background: #1c1c1e; border-bottom-left-radius: 6px; transform-origin: 0 100%; }
+.msg.me { align-self: flex-end; background: #fff; color: #000; border-bottom-right-radius: 6px; transform-origin: 100% 100%; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.msg.typing { display: flex; gap: 5px; padding: 14px 16px; }
+.msg.typing i { width: 7px; height: 7px; border-radius: 50%; background: #8a8a90; animation: typingDot 1.200s ease-in-out infinite; }
+.msg.typing i:nth-child(2) { animation-delay: .15s; }
+.msg.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes typingDot { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+.msg.doc { display: flex; align-items: center; gap: 12px; min-width: 236px; padding: 10px 12px; }
+.msg-doc { flex: none; width: 36px; height: 36px; border-radius: 9px; background: #ececee; color: #000; display: grid; place-items: center; }
+.msg-doc svg { width: 20px; height: 20px; }
+.msg-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.msg-info b { font-size: 14.500px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msg-info small { margin: 0; font-size: 12.500px; text-align: left; opacity: .6; }
+.msg-bar { display: block; height: 3px; margin-top: 2px; border-radius: 2px; background: #e4e4e6; overflow: hidden; animation: barOut .25s ease 1.300s forwards; }
+.msg-bar u { display: block; width: 100%; height: 100%; background: #000; transform-origin: left; animation: barFill 1.200s cubic-bezier(.3, .6, .2, 1) both; }
+@keyframes barFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes barOut { to { opacity: 0; height: 0; margin-top: 0; } }
+.msg-ok { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #000; display: grid; place-items: center; animation: pop .35s cubic-bezier(.2, 1.4, .4, 1) 1.250s both; }
+.msg-ok svg { width: 12px; height: 12px; stroke-width: 3.600; }
+.qr { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; animation: msgIn .4s cubic-bezier(.2, .8, .2, 1) both; }
+.qr .chip { height: auto; min-height: 38px; padding: 8px 14px; background: #1c1c1e; white-space: normal; text-align: left; line-height: 1.300; }
+.sheet-bottom .sq.light { background: #fff; color: #000; }
+.sheet-bottom .sq:disabled { opacity: .35; }
+.sheet-bottom .sq svg { width: 18px; height: 18px; }
+.demo-note { padding: 0 var(--pad); color: var(--muted); font-size: 14px; font-weight: 600; }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -934,6 +976,11 @@ function accentFor(ins) {
   for (let i = 0; i < 20 && linLum(rgb) < 0.17; i++) rgb = rgb.map((c) => Math.round(c + (255 - c) * 0.12));
   return ['rgb(' + rgb.join(',') + ')', linLum(rgb) > 0.42 ? '#000000' : '#ffffff'];
 }
+
+Object.assign(ICON, {
+  g_chat: svg('<path d="M3.200 4.600a1.800 1.800 0 011.800-1.800h6a1.800 1.800 0 011.800 1.800v4.300a1.800 1.800 0 01-1.800 1.800H7.300l-2.900 2.400v-2.400H5a1.800 1.800 0 01-1.800-1.800z" fill="currentColor" stroke="none"/><path d="M5.800 5.800h4.400M5.800 7.800h2.800" stroke="#000" stroke-width="1.200"/>', '16 16', 'stroke-width="1.500"'),
+  send: svg('<path d="M12 19V5.500M6.200 11.200L12 5.400l5.800 5.800"/>', '24 24', 'stroke-width="2.700"'),
+});
 
 
 // Automatisch erzeugt von tools/make-logos.mjs aus "simple-icons" (CC0). Nicht von Hand bearbeiten.
@@ -2031,7 +2078,7 @@ const ui = {
   sort: 'buy',
   abs: false, // Veränderungen als absolute €-Werte statt in Prozent
   layout: 'new', // 'new' = aktuelles Layout, 'old' = vorheriges (Demo-Menü)
-  notice: true, // Hinweis „Herkunft deines Vermögens“ im aktuellen Layout
+  notice: false, // Demo: Anfrage zur Herkunft des Vermögens (Hinweis oben + Chat), standardmäßig aus
   promoIdx: 0,
   sheets: [],
 };
@@ -2317,7 +2364,7 @@ function viewProfile() {
       <button class="card" data-a="toast" ${na}><span class="card-l">Einladen</span><span class="card-v">Erhalte 20${NBSP}€</span></button>
     </div>
     <div class="sec"><h2>Services</h2></div>
-    ${serviceRow('g_phone', 'Kundenservice', 'Erreiche uns rund um die Uhr', 'toast', na, 'blue')}
+    ${ui.notice ? serviceRow('g_phone', 'Kundenservice', kycStatus() === 'open' ? 'Eine Anfrage wartet auf deine Antwort' : 'Erreiche uns rund um die Uhr', 'kycOpen', '', 'blue') : serviceRow('g_phone', 'Kundenservice', 'Erreiche uns rund um die Uhr', 'toast', na, 'blue')}
     ${serviceRow('g_doc', 'Steuern', 'Steuer ID, Freistellungsauftrag, Verrechnung', 'toast', na)}
     ${serviceRow('g_doc', 'Kontoauszüge', 'Cash, Portfolio, Steuern und mehr', 'sheet', 'data-sheet="konto"')}
     ${serviceRow('g_gear', 'Einstellungen', 'Konto, Sicherheit und mehr', 'toast', na)}
@@ -3186,8 +3233,13 @@ SHEETS.demo = {
       <div class="sec"><h2>Layout</h2></div>
       <button class="row slim" data-key="ly-new" data-a="setLayout" data-v="new"><span class="row-main"><b>Aktuelles Layout</b><small>Mit Heatmaps, Sparklines und Makro-Suche</small></span>${radio(ui.layout === 'new')}</button>
       <button class="row slim" data-key="ly-old" data-a="setLayout" data-v="old"><span class="row-main"><b>Vorheriges Layout</b><small>Wie bisher</small></span>${radio(ui.layout === 'old')}</button>
-      ${ui.layout === 'new' ? toggleRow('Hinweis oben', '„Herkunft deines Vermögens“ einblenden', ui.notice, 'toggleNotice') : ''}
       ${ui.layout === 'new' && S.promoClosed ? `<div class="btn-line"><button class="chip" data-a="promoReset">${ICON.g_reset} Banner im Portfolio wieder einblenden</button></div>` : ''}
+      <div class="sec"><h2>Herkunft des Vermögens</h2></div>
+      ${toggleRow('Anfrage einblenden', 'Hinweis oben im Kopf und Chat mit dem Kundenservice, der einen Nachweis anfordert', ui.notice, 'kycToggle')}
+      ${ui.notice
+        ? `<p class="demo-note">Status: ${{ open: S.kyc ? 'Antwort erforderlich' : 'Noch nicht geöffnet', review: 'In Prüfung', done: 'Abgeschlossen' }[kycStatus()]}</p>
+           <div class="btn-line">${kycStatus() === 'review' ? `<button class="chip" data-a="kycApprove">${ICON.check} Prüfung abschließen</button>` : ''}${S.kyc ? `<button class="chip" data-a="kycReset">${ICON.g_reset} Anfrage zurücksetzen</button>` : ''}</div>`
+        : ''}
       <div class="sec"><h2>Depotwert</h2><span class="sec-btn">${num(pfValue('brokerage'))}</span></div>
       <button class="row slim" data-key="dr-std" data-a="depotRange" data-i="-1"><span class="row-main"><b>Zufällig</b><small>Standardwerte der Zufallsdaten</small></span>${radio(!cur)}</button>
       ${DEPOT_RANGES.map((r, i) => `<button class="row slim" data-key="dr-${i}" data-a="depotRange" data-i="${i}"><span class="row-main"><b>${rangeLabel({ min: r[0], max: r[1] })}</b></span>${radio(isCur(r))}</button>`).join('')}
@@ -3232,22 +3284,18 @@ function customRange(p) {
  * ========================================================================== */
 
 const LS_LAYOUT = 'cash-unterkonten-layout';
-const LS_NOTICE = 'cash-unterkonten-notice';
 const NEW = () => ui.layout === 'new';
 
 function loadLayoutPrefs() {
   try {
     ui.layout = localStorage.getItem(LS_LAYOUT) === 'old' ? 'old' : 'new';
-    ui.notice = localStorage.getItem(LS_NOTICE) !== '0';
   } catch (e) {
     ui.layout = 'new';
-    ui.notice = true;
   }
 }
 function saveLayoutPrefs() {
   try {
     localStorage.setItem(LS_LAYOUT, ui.layout);
-    localStorage.setItem(LS_NOTICE, ui.notice ? '1' : '0');
   } catch (e) {
     /* ignore */
   }
@@ -3261,11 +3309,6 @@ function heroChev(flip) {
     : `<span class="hero-chev ${flip ? 'flip' : ''}">${ICON.chevDown}</span>`;
 }
 const heroLabel = (text, attrs, flip) => `<button class="hero-label ${NEW() ? 'v2' : ''}" ${attrs}><span>${text}</span>${heroChev(flip)}</button>`;
-
-function noticeHTML() {
-  if (!NEW() || !ui.notice) return '';
-  return `<button class="notice" data-a="toast" data-msg="Herkunft deines Vermögens: in der Demo nicht verfügbar"><i>${ICON.g_doc}</i><span>Herkunft deines Vermögens angeben</span></button>`;
-}
 
 /** Kleines Symbol, das bei Positionen mit aktivem Sparplan am Logo hängt. */
 function posIcon(ins) {
@@ -3715,6 +3758,233 @@ function syncSnap(root) {
 }
 
 
+/* ==========================================================================
+ * Demo: Anfrage zur Herkunft des Vermögens (im versteckten Demo-Menü einschaltbar, standardmäßig aus).
+ * Hinweis oben im Kopf + Chat mit dem Kundenservice. Das „Hochladen“ ist nur simuliert:
+ * es öffnet sich keine Dateiauswahl und es werden keine Dokumente gespeichert oder übertragen.
+ * ========================================================================== */
+
+const LS_KYC = 'cash-unterkonten-kyc';
+
+const KYC_SOURCES = [
+  { id: 'salary', label: 'Gehalt und Ersparnisse', ask: 'Bitte lade dafür Nachweise hoch, zum Beispiel deine Gehaltsabrechnungen der letzten Monate oder Kontoauszüge, auf denen der Vermögensaufbau zu sehen ist.', docs: ['Gehaltsabrechnungen_2026.pdf', 'Kontoauszuege_12_Monate.pdf'] },
+  { id: 'inherit', label: 'Erbschaft oder Schenkung', ask: 'Bitte lade dafür einen Nachweis hoch, zum Beispiel den Erbschein, das Testament mit Eröffnungsprotokoll oder einen Schenkungsvertrag.', docs: ['Erbschein.pdf', 'Eroeffnungsprotokoll.pdf'] },
+  { id: 'property', label: 'Verkauf einer Immobilie', ask: 'Bitte lade dafür den notariellen Kaufvertrag hoch und einen Kontoauszug, auf dem der Zahlungseingang zu sehen ist.', docs: ['Kaufvertrag_Notar.pdf', 'Kontoauszug_Zahlungseingang.pdf'] },
+  { id: 'company', label: 'Unternehmensverkauf oder Beteiligung', ask: 'Bitte lade dafür den Anteilskaufvertrag oder Gesellschafterbeschluss hoch und einen Kontoauszug mit dem Zahlungseingang.', docs: ['Anteilskaufvertrag.pdf', 'Gesellschafterbeschluss.pdf'] },
+  { id: 'crypto', label: 'Kryptowährungen', ask: 'Bitte lade dafür eine Transaktionshistorie deiner Börse oder Wallet hoch, aus der Kauf und Verkauf hervorgehen.', docs: ['Transaktionshistorie_Exchange.pdf', 'Auszahlung_Bankkonto.pdf'] },
+  { id: 'other', label: 'Sonstiges', ask: 'Danke für die Erklärung! Bitte lade einen passenden Nachweis hoch, zum Beispiel einen Vertrag oder Kontoauszug.', docs: ['Nachweis.pdf', 'Kontoauszug.pdf'] },
+];
+
+function loadKycPref() {
+  try {
+    ui.notice = localStorage.getItem(LS_KYC) === '1';
+  } catch (e) {
+    ui.notice = false;
+  }
+}
+function saveKycPref() {
+  try {
+    localStorage.setItem(LS_KYC, ui.notice ? '1' : '0');
+  } catch (e) {
+    /* ignore */
+  }
+}
+
+const kycAgent = () => {
+  const R = makeRand(hashStr(S.seed + '|agent'));
+  return R.pick(POOL.first.filter((n) => n !== S.user.first));
+};
+const kycStatus = () => (S.kyc ? S.kyc.status : 'open');
+const kycBusy = () => !!(S.kyc && S.kyc.queue && S.kyc.queue.length);
+
+function noticeHTML() {
+  if (!ui.notice) return '';
+  const st = kycStatus();
+  const text = st === 'done' ? 'Herkunft deines Vermögens bestätigt' : st === 'review' ? 'Nachweis zur Herkunft wird geprüft' : 'Herkunft deines Vermögens angeben';
+  return `<button class="notice st-${st}" data-a="kycOpen"><i>${st === 'done' ? ICON.check : ICON.g_chat}</i><span>${text}</span></button>`;
+}
+
+/* ---------- Ablauf ---------- */
+
+function kycPush(from, text, extra) {
+  const k = S.kyc;
+  k.msgs.push(Object.assign({ id: k.seq++, from, text, ts: Date.now() }, extra || {}));
+  save();
+}
+
+let kycTimer = null;
+/** Nachrichten des Supports nacheinander mit „schreibt …“-Anzeige ausliefern. */
+function kycSay(texts) {
+  S.kyc.queue.push(...texts);
+  save();
+  kycPump();
+}
+function kycPump() {
+  if (kycTimer || !kycBusy()) return;
+  const next = S.kyc.queue[0];
+  const delay = reduceMotion() ? 200 : clamp(450 + next.length * 16, 900, 2300);
+  render();
+  kycTimer = setTimeout(() => {
+    kycTimer = null;
+    if (!S.kyc || !S.kyc.queue.length) return;
+    kycPush('agent', S.kyc.queue.shift());
+    render();
+    kycPump();
+  }, delay);
+}
+
+function kycStart() {
+  const total = cashTotal() + pfValue();
+  S.kyc = { seq: 1, msgs: [], queue: [], step: 'source', status: 'open', source: null, docs: 0, startedAt: Date.now() };
+  const first = total >= 15000
+    ? `Wir haben gesehen, dass dein Vermögen bei uns inzwischen ${eur(total)} beträgt. Als Bank sind wir nach dem Geldwäschegesetz verpflichtet, die Herkunft größerer Vermögenswerte nachzuvollziehen.`
+    : 'Im Rahmen unserer regelmäßigen Überprüfung sind wir nach dem Geldwäschegesetz verpflichtet, die Herkunft deines Vermögens nachzuvollziehen.';
+  kycSay([`Hallo ${S.user.first}, hier ist ${kycAgent()} vom Kundenservice.`, first, 'Das ist reine Routine und dauert nur ein paar Minuten. Woher stammt der Großteil deines Vermögens?']);
+}
+
+/** Nach einem Neuladen mitten im Tippen: ausstehende Nachrichten sofort zustellen. */
+function kycFlush() {
+  if (!S.kyc || !S.kyc.queue || !S.kyc.queue.length) return;
+  S.kyc.queue.splice(0).forEach((t) => kycPush('agent', t));
+}
+
+const kycSource = () => KYC_SOURCES.find((s) => s.id === (S.kyc && S.kyc.source)) || KYC_SOURCES[0];
+
+function kycQuickReplies() {
+  const k = S.kyc;
+  if (!k || kycBusy()) return [];
+  if (k.step === 'source') return KYC_SOURCES.map((s) => ({ a: 'kycSource', id: s.id, label: s.label }));
+  if (k.step === 'docs') return k.docs ? [{ a: 'kycUpload', label: 'Weiteres Dokument hochladen' }, { a: 'kycFinish', label: 'Das war alles' }] : [{ a: 'kycUpload', label: 'Dokument hochladen' }];
+  if (k.step === 'review') return [{ a: 'kycAsk', label: 'Wie lange dauert die Prüfung?' }];
+  if (k.step === 'done') return [{ a: 'kycThanks', label: 'Danke!' }];
+  return [];
+}
+
+/* ---------- Chat-Ansicht ---------- */
+
+function msgHTML(m) {
+  // ältere Nachrichten ohne Einblend-Animation (z. B. beim erneuten Öffnen des Chats)
+  const seen = Date.now() - m.ts > 2500 ? 'seen' : '';
+  if (m.kind === 'doc') {
+    return `<div class="msg me doc ${seen}" data-key="m${m.id}"><i class="msg-doc">${ICON.g_doc}</i><span class="msg-info"><b>${esc(m.text)}</b><small>PDF · ${m.size}</small><em class="msg-bar"><u></u></em></span><span class="msg-ok">${ICON.check}</span></div>`;
+  }
+  return `<div class="msg ${m.from} ${seen}" data-key="m${m.id}"><span>${esc(m.text)}</span><small>${timeShort(m.ts)}</small></div>`;
+}
+
+SHEETS.kyc = {
+  html() {
+    const k = S.kyc;
+    const agent = kycAgent();
+    const status = { open: 'Antwort erforderlich', review: 'In Prüfung', done: 'Abgeschlossen' }[kycStatus()];
+    return `<div class="chat-head"><span class="chat-av">${esc(agent[0])}</span><div><h1 class="sh-title">Kundenservice</h1><p class="sh-sub">${esc(agent)} · ${status}</p></div></div>
+      <div class="chat">
+        <p class="msg-sys">Herkunft deines Vermögens · ${k ? dayShort(k.startedAt) : 'Heute'}</p>
+        ${k ? k.msgs.map(msgHTML).join('') : ''}
+        ${kycBusy() ? '<div class="msg agent typing" data-key="typing"><i></i><i></i><i></i></div>' : ''}
+      </div>`;
+  },
+  bottom(p) {
+    const qr = kycQuickReplies();
+    const k = S.kyc;
+    const ph = k && k.step === 'other' ? 'Beschreibe kurz die Herkunft …' : 'Nachricht schreiben …';
+    return `${qr.length ? `<div class="qr">${qr.map((q) => `<button class="chip" data-a="${q.a}" ${q.id ? `data-id="${q.id}"` : ''}>${q.label}</button>`).join('')}</div>` : ''}
+      <div class="searchbar"><label class="sfield">${ICON.g_chat}<input data-f="msg" placeholder="${ph}" autocomplete="off" enterkeyhint="send"></label><button class="sq light" data-a="kycSend" aria-label="Senden" ${(p.msg || '').trim() ? '' : 'disabled'}>${ICON.send}</button></div>`;
+  },
+};
+
+/* ---------- Aktionen (werden in app.js in ACTIONS übernommen) ---------- */
+
+const KYC_ACTIONS = {
+  kycOpen() {
+    if (!S.kyc) kycStart();
+    if (!ui.sheets.some((s) => s.type === 'kyc')) openSheet('kyc', { msg: '' });
+    kycPump();
+  },
+  kycSource(d) {
+    const s = KYC_SOURCES.find((x) => x.id === d.id);
+    if (!s || kycBusy()) return;
+    S.kyc.source = s.id;
+    kycPush('me', s.label);
+    if (s.id === 'other') {
+      S.kyc.step = 'other';
+      kycSay(['Magst du kurz beschreiben, woher das Geld stammt?']);
+    } else {
+      S.kyc.step = 'docs';
+      kycSay(['Danke! ' + s.ask]);
+    }
+  },
+  kycUpload() {
+    if (kycBusy()) return;
+    const src = kycSource();
+    const name = src.docs[Math.min(S.kyc.docs, src.docs.length - 1)].replace(/\.pdf$/, S.kyc.docs >= src.docs.length ? '_' + (S.kyc.docs + 1) + '.pdf' : '.pdf');
+    const R = makeRand(hashStr(S.seed + '|doc|' + S.kyc.docs));
+    kycPush('me', name, { kind: 'doc', size: nf01.format(R.f(0.3, 3.8)) + ' MB' });
+    S.kyc.docs++;
+    kycSay([(S.kyc.docs === 1 ? `Danke, ${name} ist angekommen.` : 'Danke, ist ebenfalls angekommen.') + ' Hast du weitere Nachweise, oder war das alles?']);
+  },
+  kycFinish() {
+    if (kycBusy()) return;
+    kycPush('me', 'Das war alles.');
+    S.kyc.step = 'review';
+    S.kyc.status = 'review';
+    kycSay(['Perfekt, vielen Dank! Wir prüfen deine Unterlagen in der Regel innerhalb von 1 bis 3 Werktagen und melden uns hier im Chat.', 'Bis dahin kannst du die App ganz normal nutzen.']);
+  },
+  kycAsk() {
+    if (kycBusy()) return;
+    kycPush('me', 'Wie lange dauert die Prüfung?');
+    kycSay(['Meistens geht es schneller: Die meisten Prüfungen sind innerhalb eines Werktages abgeschlossen. Ich melde mich hier, sobald wir fertig sind.']);
+  },
+  kycThanks() {
+    if (kycBusy()) return;
+    kycPush('me', 'Danke!');
+    kycSay(['Sehr gern! Wenn du noch Fragen hast, schreib uns einfach jederzeit.']);
+  },
+  kycSend(d, sheet) {
+    const text = ((sheet && sheet.p.msg) || '').trim();
+    if (!text || !S.kyc || kycBusy()) return;
+    sheet.p.msg = '';
+    kycPush('me', text);
+    const k = S.kyc;
+    if (k.step === 'other') {
+      k.step = 'docs';
+      kycSay([kycSource().ask]);
+    } else if (k.step === 'source') {
+      kycSay(['Danke! Damit ich das richtig zuordnen kann: Woher stammt der Großteil deines Vermögens? Wähle einfach eine der Optionen unten.']);
+    } else if (k.step === 'docs') {
+      kycSay(['Danke für die Info! Bitte lade auch einen Nachweis hoch, damit wir die Prüfung abschließen können.']);
+    } else if (k.step === 'review') {
+      kycSay(['Deine Unterlagen sind gerade in Prüfung. Sobald wir fertig sind, melde ich mich hier.']);
+    } else {
+      kycSay(['Gern! Kann ich sonst noch etwas für dich tun?']);
+    }
+    const node = sheetNode(sheet);
+    const inp = node && node.querySelector('[data-f="msg"]');
+    if (inp) inp.value = '';
+  },
+  /* Demo-Menü */
+  kycToggle() {
+    ui.notice = !ui.notice;
+    saveKycPref();
+    render();
+  },
+  kycApprove() {
+    if (!S.kyc || kycBusy()) return;
+    S.kyc.step = 'done';
+    S.kyc.status = 'done';
+    kycSay(['Gute Nachrichten: Wir haben deine Unterlagen geprüft, alles ist in Ordnung. Danke für deine Unterstützung!']);
+    toast('Prüfung abgeschlossen');
+  },
+  kycReset() {
+    clearTimeout(kycTimer);
+    kycTimer = null;
+    S.kyc = null;
+    save();
+    render();
+    toast('Anfrage zurückgesetzt');
+  },
+};
+
+
 /* ---------- Rendering ---------- */
 
 let $main;
@@ -3896,7 +4166,7 @@ function renderMain() {
     else morphInto($head, head);
     cache.head = head;
   }
-  $main.classList.toggle('has-notice', NEW() && ui.notice);
+  $main.classList.toggle('has-notice', ui.notice);
   const key = mainViewKey();
   const body = viewMain();
   if (cache.key === null) $view.innerHTML = body;
@@ -3978,6 +4248,16 @@ function renderSheets() {
     }
     node.classList.toggle('under', i < ui.sheets.length - 1);
     renderSheetNode(sheet, node);
+    // Chat: bei neuen Nachrichten nach unten scrollen
+    if (sheet.type === 'kyc') {
+      const sc = node.children[1];
+      const n = sc.querySelectorAll('.msg').length;
+      if (node._n !== n) {
+        const smooth = node._n !== undefined && !reduceMotion();
+        node._n = n;
+        requestAnimationFrame(() => sc.scrollTo({ top: sc.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }));
+      }
+    }
   });
   // die Ebene darunter tritt zurück, solange ein Sheet offen ist
   $main.classList.toggle('behind', ui.sheets.length > 0);
@@ -4082,11 +4362,6 @@ const ACTIONS = {
     saveLayoutPrefs();
     render();
     toast(d.v === 'new' ? 'Aktuelles Layout' : 'Vorheriges Layout');
-  },
-  toggleNotice() {
-    ui.notice = !ui.notice;
-    saveLayoutPrefs();
-    render();
   },
   promoClose() {
     S.promoClosed = true;
@@ -4532,6 +4807,7 @@ const ACTIONS = {
     toast('Sparplan gelöscht');
   },
 };
+Object.assign(ACTIONS, KYC_ACTIONS);
 
 /* ---------- Events ---------- */
 
@@ -4565,7 +4841,13 @@ function bindEvents() {
   });
 
   app.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.matches('input')) e.target.blur();
+    if (e.key !== 'Enter' || !e.target.matches('input')) return;
+    if (e.target.dataset.f === 'msg') {
+      e.preventDefault();
+      ACTIONS.kycSend({}, sheetOf(e.target));
+      return;
+    }
+    e.target.blur();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && ui.sheets.length && !ui.sheets[ui.sheets.length - 1].p.done) closeSheet();
@@ -4715,6 +4997,8 @@ function init() {
     /* ignore */
   }
   loadLayoutPrefs();
+  loadKycPref();
+  kycFlush();
   mountLogoSprite();
   mountMain();
   bindEvents();
