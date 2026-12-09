@@ -109,7 +109,7 @@ i, em { font-style: normal; }
 .tf button { width: 57px; font-size: 14.25px; font-weight: 600; color: var(--muted); line-height: 20px; transition: color .35s ease; }
 .tf button.on { color: var(--acc, var(--fg)); }
 
-.chart { position: relative; height: 240px; margin-top: 20px; touch-action: pan-y; cursor: crosshair; }
+.chart { position: relative; height: var(--ch-h, 240px); margin-top: var(--ch-mt, 20px); touch-action: pan-y; cursor: crosshair; }
 .chart svg { width: 100%; height: 100%; overflow: visible; animation: reveal 1.1s cubic-bezier(.3, .6, .2, 1) both; }
 @keyframes reveal { from { clip-path: inset(-14px 100% -14px -14px); } to { clip-path: inset(-14px -14px -14px -14px); } }
 .ch-line { fill: none; stroke: var(--acc, #fff); stroke-width: 3.200; stroke-linejoin: round; stroke-linecap: round; }
@@ -431,11 +431,17 @@ button.row:active, .picker:active, .sec-btn:active, button.sec-link:active, butt
 .ins-add::before { content: ''; position: absolute; width: 44px; height: 44px; margin: -13px; }
 .ins-add { position: relative; }
 .ins-name { padding: 0 var(--pad); }
-.closed { display: flex; align-items: center; gap: 9px; height: 24px; margin-top: 12px; padding: 0 var(--pad); color: var(--acc, #fff); font-size: 15.25px; font-weight: 600; transition: opacity .4s ease; }
+.closed { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; height: 24px; margin-top: 3px; pointer-events: none; padding: 0 var(--pad); color: var(--acc, #fff); font-size: 15.25px; font-weight: 600; transition: opacity .4s ease; }
 .closed svg { width: 14px; height: 14px; }
 .closed.hide { opacity: 0; }
 .ins-view .chart { margin-top: 2px; }
-.ins-view .cards { margin-top: 40px; }
+/* gemessen an den Original-Screenshots (412 px Breite) */
+#view .tf.v2 + .chart { --ch-h: 153.5px; --ch-mt: 20px; }
+#view .tf:not(.v2) + .chart { --ch-h: 208px; --ch-mt: 51px; }
+#view [data-chart-root] + .cards { margin-top: 57px; }
+.ins-view .chart { --ch-h: 196.5px; }
+.ins-view .closed + .chart { margin-top: -9px; }
+.ins-view .cards { margin-top: 62px; }
 .card-bell { width: 18px; height: 18px; border-radius: 50%; background: #3f3f44; color: #000; display: grid; place-items: center; }
 .card-bell svg { width: 12px; height: 12px; }
 .ins-desc { padding: 6px var(--pad) 0; font-size: 15.25px; font-weight: 500; line-height: 26px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; cursor: pointer; }
@@ -515,12 +521,11 @@ button.row:active, .picker:active, .sec-btn:active, button.sec-link:active, butt
 .tf.v2 button { width: auto; min-width: 31px; height: 33px; padding: 0 8px; border-radius: 8px; font-size: 15px; font-weight: 700; color: #5f5f64; text-align: center; transition: color .35s ease, background .35s ease; }
 .tf.v2 button.on { background: #1c1c1e; color: var(--acc, #fff); }
 
-/* Laufband unter dem Chart */
-.insights { margin-top: 22px; padding-left: var(--pad); overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent); mask: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent); }
-.ins-track { display: flex; width: max-content; animation: marquee 42s linear infinite; }
-.insights:active .ins-track { animation-play-state: paused; }
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.ins-item { flex: none; display: flex; flex-direction: column; gap: 9px; margin-right: 34px; text-align: left; }
+/* Band unter dem Chart: seitlich wischen */
+.insights { display: flex; gap: 34px; margin-top: var(--ins-mt, 40px); padding: 0 var(--pad); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.insights::-webkit-scrollbar { display: none; }
+.ins-item { flex: none; display: flex; flex-direction: column; gap: 9px; text-align: left; transition: opacity .4s ease; }
+.ins-item:active { opacity: .5; transition-duration: .08s; }
 .ins-item small { color: var(--muted); font-size: 12.75px; font-weight: 600; line-height: 20px; }
 .ins-item span { display: flex; align-items: center; gap: 8px; }
 .ins-item b { font-size: 13px; font-weight: 700; white-space: nowrap; }
@@ -612,10 +617,6 @@ button.row:active, .picker:active, .sec-btn:active, button.sec-link:active, butt
 .dv-lev { flex: 1; height: 53px; border-radius: 15px; background: #1c1c1e; display: grid; place-items: center; font-size: 18px; font-weight: 700; color: #4b4b50; font-variant-numeric: tabular-nums; transition: color .3s ease; }
 .dv-lev.on { color: #fff; }
 
-@media (prefers-reduced-motion: reduce) {
-  .ins-track { animation: none !important; }
-  .insights { overflow-x: auto; }
-}
 
 /* ---------- Demo: Anfrage zur Herkunft des Vermögens (Kundenservice-Chat) ---------- */
 

@@ -178,9 +178,9 @@ function insightsHTML() {
   const stocks = R.shuffle(INSTRUMENTS.filter((i) => i.type === 'stock'));
   const mover = INSTRUMENTS.filter((i) => i.type === 'stock').sort((a, b) => Math.abs(S.market[b.id].day) - Math.abs(S.market[a.id].day))[0];
   const items = [['Verkauft', stocks[0]], ['Beliebt bei Peers', stocks[1]], ['Im Fokus', stocks[2]], ['Gekauft', stocks[3]], ['Top mover', mover]];
-  const item = (x, dup) =>
-    `<button class="ins-item" data-a="instrument" data-iid="${x[1].id}" ${dup ? 'aria-hidden="true" tabindex="-1"' : ''}><small>${x[0]}</small><span>${insIcon(x[1])}<b>${esc(x[1].name)}</b>${chgHTML(S.market[x[1].id].day, dayAbs(x[1].id))}</span></button>`;
-  return `<div class="insights"><div class="ins-track">${items.map((x) => item(x)).join('')}${items.map((x) => item(x, true)).join('')}</div></div>`;
+  const item = (x) =>
+    `<button class="ins-item" data-a="instrument" data-iid="${x[1].id}"><small>${x[0]}</small><span>${insIcon(x[1])}<b>${esc(x[1].name)}</b>${chgHTML(S.market[x[1].id].day, dayAbs(x[1].id))}</span></button>`;
+  return `<div class="insights" data-scroll="insights">${items.map(item).join('')}</div>`;
 }
 
 function promoBannerHTML() {

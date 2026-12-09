@@ -58,7 +58,7 @@ Der Rest der App ist ebenfalls klickbar, damit der Kontext stimmt: Ladescreen, P
 
 Das **aktuelle Layout** bildet den Stand der App ab Dezember 2026 nach:
 
-- **Portfolio:** Hinweis-Pille oben, Kontoname mit rundem Pfeil, Zeitraum als Pille, Laufband unter dem Chart („Verkauft“, „Beliebt bei Peers“, „Im Fokus“ …), wechselndes Banner (eines davon wirbt für die Unterkonten), Positionen mit Mini-Tageschart, darunter Sparpläne/Order/Analytics und ein Watchlist-Abschnitt.
+- **Portfolio:** Kontoname mit rundem Pfeil, Zeitraum als Pille, eine seitlich wischbare Reihe unter dem Chart („Verkauft“, „Beliebt bei Peers“, „Im Fokus“ …), wechselndes Banner (eines davon wirbt für die Unterkonten), Positionen mit Mini-Tageschart, darunter Sparpläne/Order/Analytics und ein Watchlist-Abschnitt.
 - **Watchlist:** sortiert nach Tagesveränderung, mit Mini-Charts; „Täglich relativ/absolut“ schaltet Prozent ↔ €.
 - **Suche:** „Jetzt“ mit Beliebt, Branchen-Heatmaps zum Durchblättern, Top movers, IPOs, Aktien, Derivate und Crypto; „Makro“ mit Heatmaps, Rohstoffen, Währungen und Anleihen.
 - **Derivate** (neu, aus der Suche und aus jeder Einzelwert-Ansicht): Knock-Outs, Optionsscheine und Faktoren, Long/Short, Sortierung nach Hebel und Hebel-Schritte über −/+. Alle Produkte sind erfunden und nicht handelbar.
@@ -67,7 +67,7 @@ Das **vorherige Layout** ist unverändert erhalten und lässt sich jederzeit im 
 
 ## Schriftgrößen
 
-Die Schriftgrößen sind an deinen Screenshots ausgemessen (gleiche Texte, gleiche Bildbreite von 1080 px, umgerechnet auf 412 px Bildschirmbreite). Im Mittel weichen sie weniger als 1 % ab, keine Stelle mehr als 3 %. `docs/vergleich-schrift.png` zeigt Original und Prototyp nebeneinander.
+Die Schriftgrößen sind an deinen Screenshots ausgemessen (gleiche Texte, gleiche Bildbreite von 1080 px, umgerechnet auf 412 px Bildschirmbreite). Im Mittel weichen sie weniger als 1 % ab, keine Stelle mehr als 3 %. `docs/vergleich-schrift.png` zeigt Original und Prototyp nebeneinander. Auf dieselbe Weise sind Höhe und Abstände der Charts ausgemessen (Portfolio in beiden Layouts und Einzelwert-Ansicht, jeweils auf 1–2 px genau).
 
 ## Logo
 
