@@ -1013,7 +1013,10 @@ function init() {
   }
   loadLayoutPrefs();
   loadKycPref();
+  loadEndlessPrefs();
+  if (S.kyc) kycEnsure();
   kycFlush();
+  kycScheduleNudge();
   mountLogoSprite();
   mountMain();
   bindEvents();

@@ -654,8 +654,34 @@ button.row:active, .picker:active, .sec-btn:active, button.sec-link:active, butt
 .msg-ok { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #000; display: grid; place-items: center; animation: pop .35s cubic-bezier(.2, 1.4, .4, 1) 1.250s both; }
 .msg-ok svg { width: 12px; height: 12px; stroke-width: 3.600; }
 .qr { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; animation: msgIn .4s cubic-bezier(.2, .8, .2, 1) both; }
+.qr.scroll { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scrollbar-width: none; }
+.qr.scroll::-webkit-scrollbar { display: none; }
+.qr.scroll .chip { flex: none; white-space: nowrap; }
 .qr .chip { height: auto; min-height: 38px; padding: 8px 14px; background: #1c1c1e; white-space: normal; text-align: left; line-height: 1.300; }
 .sheet-bottom .sq.light { background: #fff; color: #000; }
 .sheet-bottom .sq:disabled { opacity: .35; }
 .sheet-bottom .sq svg { width: 18px; height: 18px; }
 .demo-note { padding: 0 var(--pad); color: var(--muted); font-size: 13.25px; font-weight: 600; }
+
+/* ---------- Support „nie zufrieden“: Systemzeilen, Namen, Zähler ---------- */
+
+.notice-n { flex: none; min-width: 18px; height: 18px; margin-left: 2px; margin-right: -8px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; animation: pop .4s cubic-bezier(.2, 1.4, .4, 1); }
+.chat-av.bot { background: #2a2a2e; color: #64d2ff; }
+.chat-akte { margin: 10px var(--pad) 0; padding: 8px 12px; border-radius: 10px; background: #121213; color: var(--muted); font-size: 12.500px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.msg-sys { max-width: 86%; text-align: center; line-height: 1.400; }
+.msg-sys + .msg-sys { margin-top: -4px; }
+.chat .msg-sys:not(:first-child) { margin: 6px 0; padding: 6px 12px; border-radius: 10px; background: #0e0e0f; animation: msgIn .42s cubic-bezier(.2, .8, .2, 1) both; }
+.msg-sys.seen { animation: none !important; }
+.sys-bar { display: block; width: 160px; height: 4px; margin: 6px auto 0; border-radius: 2px; background: #2a2a2e; overflow: hidden; }
+.sys-bar u { display: block; height: 100%; background: var(--green); border-radius: 2px; }
+.msg-name { align-self: flex-start; margin: 6px 0 -3px 6px; color: var(--muted); font-size: 12px; font-weight: 600; animation: msgIn .42s cubic-bezier(.2, .8, .2, 1) both; }
+.msg-name.seen { animation: none; }
+.msg span { white-space: pre-line; }
+.msg.deleted { background: none; box-shadow: inset 0 0 0 1px #2a2a2e; color: var(--muted); font-style: italic; }
+.msg.agent.doc { background: #1c1c1e; color: #fff; }
+.msg.agent.doc .msg-doc { background: #2c2c30; color: #fff; }
+.msg.agent.doc .msg-bar { background: #2c2c30; }
+.msg.agent.doc .msg-bar u { background: #fff; }
+.demo-seg { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px var(--pad) 4px; }
+.demo-seg span { margin-right: 4px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.demo-seg .chip { height: 34px; padding: 0 12px; font-size: 13.500px; }

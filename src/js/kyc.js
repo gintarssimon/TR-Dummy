@@ -46,53 +46,14 @@ const kycBusy = () => !!(S.kyc && S.kyc.queue && S.kyc.queue.length);
 function noticeHTML() {
   if (!ui.notice) return '';
   const st = kycStatus();
-  const more = st === 'open' && S.kyc && S.kyc.round > 0;
-  const text = st === 'done' ? 'Herkunft deines Vermögens bestätigt' : st === 'review' ? 'Nachweis zur Herkunft wird geprüft' : more ? 'Weitere Nachweise erforderlich' : 'Herkunft deines Vermögens angeben';
-  return `<button class="notice st-${st}" data-a="kycOpen"><i>${st === 'done' ? ICON.check : ICON.g_chat}</i><span>${text}</span></button>`;
-}
-
-/* ---------- Modus „Support gibt sich nie zufrieden“ ----------
- * Jede Antwort zieht eine neue, zunehmend absurde Nachforderung nach sich. Nach dem letzten Eintrag
- * beginnt der Vorgang „aus technischen Gründen“ von vorn. Beenden lässt sich das nur über das Demo-Menü. */
-
-const KYC_ENDLESS = [
-  { say: ['Danke! Wir benötigen allerdings noch einen Nachweis über die Herkunft der Mittel, aus denen dieses Vermögen ursprünglich entstanden ist.'], doc: 'Herkunft_der_Herkunft.pdf' },
-  { say: ['Danke. Bitte schick uns außerdem lückenlos die Kontoauszüge der letzten zehn Jahre, von allen Konten, die du je hattest.'], doc: 'Kontoauszuege_2016-2026.pdf' },
-  { say: ['Super, fast geschafft! Auf Seite 214 ist eine Kartenzahlung über 12,80 € mit dem Verwendungszweck „Pizza Funghi“. Kannst du uns dazu bitte einen Beleg senden?'], doc: 'Kassenbon_Pizza_Funghi.pdf' },
-  { say: ['Danke für den Kassenbon. Leider ist er nicht notariell beglaubigt. Bitte reiche ihn beglaubigt nach.'], doc: 'Kassenbon_Pizza_beglaubigt.pdf' },
-  { say: ['Prima. Jetzt fehlt nur noch ein Nachweis, woher das Geld für die Pizza stammt.'], doc: 'Herkunft_Pizzageld.pdf' },
-  { say: ['Das Dokument ist leider im falschen Format. Wir akzeptieren nur PDF/A-3 in Graustufen, höchstens 2 MB, mit genau 2,5 cm Seitenrand.'], doc: 'Herkunft_Pizzageld_PDF-A-3_grau.pdf' },
-  { say: ['Danke! Bitte schick uns noch ein Foto, auf dem du das Dokument in der Hand hältst. Bei Tageslicht und mit neutralem Gesichtsausdruck.'], doc: 'Foto_mit_Dokument.jpg' },
-  { say: ['Auf dem Foto lächelst du leider ganz leicht. Bitte noch einmal mit wirklich neutralem Gesichtsausdruck.'], doc: 'Foto_mit_Dokument_neutral.jpg' },
-  { say: ['Danke! Erklär uns bitte zusätzlich in höchstens drei Zeichen, warum du so viel Geld hast.'], text: true },
-  { say: ['Vielen Dank. Zur Sicherheit benötigen wir noch die Geburtsurkunde deiner Großmutter, in Kopie und im Original.'], doc: 'Geburtsurkunde_Oma.pdf' },
-  { say: ['Wir haben deinen Fall an unsere Fachabteilung weitergeleitet.', 'Die Fachabteilung hat geantwortet: Bitte schick alles noch einmal, diesmal in umgekehrter Reihenfolge.'], doc: 'Alles_nochmal_rueckwaerts.zip' },
-  { say: ['Danke! Aus technischen Gründen müssen wir den Vorgang leider neu starten.', 'Woher stammt der Großteil deines Vermögens?'], restart: true },
-];
-const KYC_COMPLAIN = [
-  { say: 'Das verstehe ich total, und vielen Dank für deine Geduld! Leider sind wir gesetzlich verpflichtet, ganz genau hinzuschauen. Den letzten Nachweis bräuchten wir trotzdem noch.' },
-  { say: 'Absolut nachvollziehbar! Es ist wirklich nur noch dieser eine Nachweis. Versprochen.' },
-  { say: 'Ich habe deinen Hinweis an die Fachabteilung weitergegeben. Sie bittet um einen Nachweis, dass du bereits alles geschickt hast.', doc: 'Nachweis_dass_alles_geschickt.pdf' },
-  { say: 'Danke für dein Feedback! Ich habe es als Beschwerde erfasst. Für die Bearbeitung der Beschwerde benötigen wir noch einen Nachweis über die Herkunft deines Vermögens.' },
-];
-const KYC_HOWLONG = [
-  'Wir sind fast fertig! Schätzungsweise fehlen noch drei bis fünf Nachweise.',
-  'Nicht mehr lange. Schätzungsweise noch fünf bis elf Nachweise.',
-  'Das hängt ganz von dir ab! Aktuell rechnen wir mit noch zwölf bis vierzig Nachweisen.',
-  'Laut System bist du schon bei 97 %. Die letzten 3 % dauern erfahrungsgemäß am längsten.',
-];
-const isEndless = () => !!ui.kycEndless;
-
-/** Nächste Nachforderung im Endlos-Modus. */
-function kycEndlessNext(prefix) {
   const k = S.kyc;
-  const e = KYC_ENDLESS[(k.round || 0) % KYC_ENDLESS.length];
-  k.round = (k.round || 0) + 1;
-  k.want = e.doc || null;
-  k.step = e.restart ? 'source' : e.text ? 'short' : 'docs';
-  if (e.restart) k.restarts = (k.restarts || 0) + 1;
-  kycSay((prefix ? [prefix] : []).concat(e.say));
+  const more = st === 'open' && k && k.round > 0;
+  const text = st === 'done' ? 'Herkunft deines Vermögens bestätigt' : st === 'review' ? 'Nachweis zur Herkunft wird geprüft' : more ? KYC_PILL[(k.round - 1) % KYC_PILL.length] : 'Herkunft deines Vermögens angeben';
+  const unread = k && k.unread ? `<em class="notice-n">${k.unread}</em>` : '';
+  return `<button class="notice st-${st}" data-a="kycOpen"><i>${st === 'done' ? ICON.check : ICON.g_chat}</i><span>${text}</span>${unread}</button>`;
 }
+
+const isEndless = () => !!ui.kycEndless;
 
 /* ---------- Ablauf ---------- */
 
@@ -103,21 +64,33 @@ function kycPush(from, text, extra) {
 }
 
 let kycTimer = null;
+const kycItem = (x) => (typeof x === 'string' ? { t: 'agent', text: x } : x);
+/** Nächster Eintrag ist eine Nachricht des Supports (dann „schreibt …“ anzeigen). */
+const kycNextIsAgent = () => kycBusy() && kycItem(S.kyc.queue[0]).t !== 'sys';
+function kycDeliver(it) {
+  const k = S.kyc;
+  const by = it.by !== undefined ? it.by : k.agent || 0;
+  if (it.t === 'sys') kycPush('sys', it.text, { kind: 'sys', pct: it.pct });
+  else if (it.t === 'agentdoc') kycPush('agent', it.text, { kind: 'doc', size: it.size, by });
+  else if (it.t === 'deleted') kycPush('agent', 'Diese Nachricht wurde gelöscht.', { kind: 'deleted', by });
+  else kycPush('agent', it.text, { by });
+  if (it.agent !== undefined) k.agent = it.agent;
+}
 /** Nachrichten des Supports nacheinander mit „schreibt …“-Anzeige ausliefern. */
-function kycSay(texts) {
-  S.kyc.queue.push(...texts);
+function kycSay(items) {
+  S.kyc.queue.push(...items);
   save();
   kycPump();
 }
 function kycPump() {
   if (kycTimer || !kycBusy()) return;
-  const next = S.kyc.queue[0];
-  const delay = reduceMotion() ? 200 : clamp(450 + next.length * 16, 900, 2300);
+  const next = kycItem(S.kyc.queue[0]);
+  const delay = reduceMotion() ? 200 : next.t === 'sys' ? 700 : next.t === 'deleted' ? 1600 : clamp(450 + (next.text || '').length * 16, 900, 2300);
   render();
   kycTimer = setTimeout(() => {
     kycTimer = null;
     if (!S.kyc || !S.kyc.queue.length) return;
-    kycPush('agent', S.kyc.queue.shift());
+    kycDeliver(kycItem(S.kyc.queue.shift()));
     render();
     kycPump();
   }, delay);
@@ -126,6 +99,7 @@ function kycPump() {
 function kycStart() {
   const total = cashTotal() + pfValue();
   S.kyc = { seq: 1, msgs: [], queue: [], step: 'source', status: 'open', source: null, docs: 0, startedAt: Date.now() };
+  kycEnsure();
   const first = total >= 15000
     ? `Wir haben gesehen, dass dein Vermögen bei uns inzwischen ${eur(total)} beträgt. Als Bank sind wir nach dem Geldwäschegesetz verpflichtet, die Herkunft größerer Vermögenswerte nachzuvollziehen.`
     : 'Im Rahmen unserer regelmäßigen Überprüfung sind wir nach dem Geldwäschegesetz verpflichtet, die Herkunft deines Vermögens nachzuvollziehen.';
@@ -135,7 +109,7 @@ function kycStart() {
 /** Nach einem Neuladen mitten im Tippen: ausstehende Nachrichten sofort zustellen. */
 function kycFlush() {
   if (!S.kyc || !S.kyc.queue || !S.kyc.queue.length) return;
-  S.kyc.queue.splice(0).forEach((t) => kycPush('agent', t));
+  S.kyc.queue.splice(0).forEach((t) => kycDeliver(kycItem(t)));
 }
 
 const kycSource = () => KYC_SOURCES.find((s) => s.id === (S.kyc && S.kyc.source)) || KYC_SOURCES[0];
@@ -144,8 +118,17 @@ function kycQuickReplies() {
   const k = S.kyc;
   if (!k || kycBusy()) return [];
   if (k.step === 'source') return KYC_SOURCES.map((s) => ({ a: 'kycSource', id: s.id, label: s.label }));
-  if (k.step === 'short') return [{ a: 'kycShort', id: '???', label: '???' }, { a: 'kycShort', id: 'Glück', label: 'Glück' }];
-  if (k.step === 'docs' && isEndless() && k.docs) return [{ a: 'kycUpload', label: 'Dokument hochladen' }, { a: 'kycComplain', label: 'Ich habe doch schon alles geschickt' }, { a: 'kycHowLong', label: 'Wie lange dauert das noch?' }];
+  if (k.step === 'text' && REQ[k.cur]) return (REQ[k.cur].suggest || []).map((t) => ({ a: 'kycShort', id: t, label: t }));
+  if (k.step === 'choice' && REQ[k.cur]) return REQ[k.cur].choices(kycCtx(k.cur)).map((t, i) => ({ a: 'kycChoice', id: String(i), label: t }));
+  if (k.step === 'docs' && isEndless() && k.round > 0) {
+    return [
+      { a: 'kycUpload', label: 'Dokument hochladen' },
+      { a: 'kycComplain', label: 'Hab doch alles geschickt' },
+      { a: 'kycHowLong', label: 'Wie lange noch?' },
+      { a: 'kycMissing', label: 'Was fehlt noch?' },
+      { a: 'kycEscalate', label: 'Vorgesetzte:n bitte' },
+    ];
+  }
   if (k.step === 'docs') return k.docs ? [{ a: 'kycUpload', label: 'Weiteres Dokument hochladen' }, { a: 'kycFinish', label: 'Das war alles' }] : [{ a: 'kycUpload', label: 'Dokument hochladen' }];
   if (k.step === 'review') return [{ a: 'kycAsk', label: 'Wie lange dauert die Prüfung?' }];
   if (k.step === 'done') return [{ a: 'kycThanks', label: 'Danke!' }];
@@ -154,32 +137,47 @@ function kycQuickReplies() {
 
 /* ---------- Chat-Ansicht ---------- */
 
-function msgHTML(m) {
+function msgHTML(m, prev) {
   // ältere Nachrichten ohne Einblend-Animation (z. B. beim erneuten Öffnen des Chats)
   const seen = Date.now() - m.ts > 2500 ? 'seen' : '';
-  if (m.kind === 'doc') {
-    return `<div class="msg me doc ${seen}" data-key="m${m.id}"><i class="msg-doc">${ICON.g_doc}</i><span class="msg-info"><b>${esc(m.text)}</b><small>${(m.text.split('.').pop() || 'pdf').toUpperCase()} · ${m.size}</small><em class="msg-bar"><u></u></em></span><span class="msg-ok">${ICON.check}</span></div>`;
+  const k = S.kyc;
+  if (m.kind === 'sys') {
+    const bar = m.pct !== undefined ? `<i class="sys-bar"><u style="width:${clamp(m.pct, 0, 100)}%"></u></i>` : '';
+    return `<p class="msg-sys ${seen}" data-key="m${m.id}">${esc(m.text)}${bar}</p>`;
   }
-  return `<div class="msg ${m.from} ${seen}" data-key="m${m.id}"><span>${esc(m.text)}</span><small>${timeShort(m.ts)}</small></div>`;
+  // Namensschild, sobald mehrere Mitarbeitende im Chat waren
+  let name = '';
+  if (m.from === 'agent' && k.agents && k.agents.length > 1 && (!prev || prev.from !== 'agent' || prev.by !== m.by)) {
+    const a = k.agents[m.by || 0] || k.agents[0];
+    name = `<p class="msg-name ${seen}" data-key="n${m.id}">${esc(a.name)} · ${esc(a.team)}</p>`;
+  }
+  if (m.kind === 'doc') {
+    return `${name}<div class="msg ${m.from} doc ${seen}" data-key="m${m.id}"><i class="msg-doc">${ICON.g_doc}</i><span class="msg-info"><b>${esc(m.text)}</b><small>${(m.text.split('.').pop() || 'pdf').toUpperCase()} · ${m.size}</small><em class="msg-bar"><u></u></em></span><span class="msg-ok">${ICON.check}</span></div>`;
+  }
+  if (m.kind === 'deleted') return `${name}<div class="msg agent deleted ${seen}" data-key="m${m.id}"><span>${esc(m.text)}</span><small>${timeShort(m.ts)}</small></div>`;
+  return `${name}<div class="msg ${m.from} ${seen}" data-key="m${m.id}"><span>${esc(m.text)}</span><small>${timeShort(m.ts)}</small></div>`;
 }
 
 SHEETS.kyc = {
   html() {
     const k = S.kyc;
-    const agent = kycAgent();
+    kycEnsure();
+    const a = kycCurAgent() || { name: kycAgent(), team: 'Kundenservice' };
     const status = { open: 'Antwort erforderlich', review: 'In Prüfung', done: 'Abgeschlossen' }[kycStatus()];
-    return `<div class="chat-head"><span class="chat-av">${esc(agent[0])}</span><div><h1 class="sh-title">Kundenservice</h1><p class="sh-sub">${esc(agent)} · ${status}</p></div></div>
+    const akte = k && isEndless() && k.round ? `<p class="chat-akte" data-key="akte">Akte ${esc(k.ref)} · ${nf0.format(k.pages)} Seiten · ${k.agents.length} ${k.agents.length === 1 ? 'Person' : 'Personen'} beteiligt</p>` : '';
+    return `<div class="chat-head"><span class="chat-av ${a.bot ? 'bot' : ''}">${esc(a.name[0])}</span><div><h1 class="sh-title">Kundenservice</h1><p class="sh-sub">${esc(a.name)}${a.team !== 'Kundenservice' ? ' · ' + esc(a.team) : ''} · ${status}</p></div></div>
+      ${akte}
       <div class="chat">
         <p class="msg-sys">Herkunft deines Vermögens · ${k ? dayShort(k.startedAt) : 'Heute'}</p>
-        ${k ? k.msgs.map(msgHTML).join('') : ''}
-        ${kycBusy() ? '<div class="msg agent typing" data-key="typing"><i></i><i></i><i></i></div>' : ''}
+        ${k ? k.msgs.map((m, i) => msgHTML(m, k.msgs[i - 1])).join('') : ''}
+        ${kycNextIsAgent() ? '<div class="msg agent typing" data-key="typing"><i></i><i></i><i></i></div>' : ''}
       </div>`;
   },
   bottom(p) {
     const qr = kycQuickReplies();
     const k = S.kyc;
-    const ph = k && k.step === 'other' ? 'Beschreibe kurz die Herkunft …' : 'Nachricht schreiben …';
-    return `${qr.length ? `<div class="qr">${qr.map((q) => `<button class="chip" data-a="${q.a}" ${q.id ? `data-id="${q.id}"` : ''}>${q.label}</button>`).join('')}</div>` : ''}
+    const ph = k && k.step === 'other' ? 'Beschreibe kurz die Herkunft …' : k && k.step === 'text' ? 'Deine Antwort …' : 'Nachricht schreiben …';
+    return `${qr.length ? `<div class="qr ${qr.length > 3 ? 'scroll' : ''}" data-scroll="qr">${qr.map((q) => `<button class="chip" data-a="${q.a}" ${q.id ? `data-id="${q.id}"` : ''}>${q.label}</button>`).join('')}</div>` : ''}
       <div class="searchbar"><label class="sfield">${ICON.g_chat}<input data-f="msg" placeholder="${ph}" autocomplete="off" enterkeyhint="send"></label><button class="sq light" data-a="kycSend" aria-label="Senden" ${(p.msg || '').trim() ? '' : 'disabled'}>${ICON.send}</button></div>`;
   },
 };
@@ -189,6 +187,11 @@ SHEETS.kyc = {
 const KYC_ACTIONS = {
   kycOpen() {
     if (!S.kyc) kycStart();
+    kycEnsure();
+    if (S.kyc.unread) {
+      S.kyc.unread = 0;
+      save();
+    }
     if (!ui.sheets.some((s) => s.type === 'kyc')) openSheet('kyc', { msg: '' });
     kycPump();
   },
@@ -207,21 +210,15 @@ const KYC_ACTIONS = {
   },
   kycUpload() {
     if (kycBusy()) return;
-    if (isEndless() && S.kyc.round > 0) {
-      const name = S.kyc.want || kycSource().docs[0];
-      const R = makeRand(hashStr(S.seed + '|doc|' + S.kyc.docs));
-      kycPush('me', name, { kind: 'doc', size: nf01.format(R.f(0.3, 3.8)) + ' MB' });
-      S.kyc.docs++;
-      kycEndlessNext();
-      return;
-    }
+    if (isEndless() && S.kyc.round > 0) return kycEndlessUpload();
     const src = kycSource();
     const name = src.docs[Math.min(S.kyc.docs, src.docs.length - 1)].replace(/\.pdf$/, S.kyc.docs >= src.docs.length ? '_' + (S.kyc.docs + 1) + '.pdf' : '.pdf');
     const R = makeRand(hashStr(S.seed + '|doc|' + S.kyc.docs));
     kycPush('me', name, { kind: 'doc', size: nf01.format(R.f(0.3, 3.8)) + ' MB' });
     S.kyc.docs++;
     if (isEndless()) {
-      kycEndlessNext(`Danke, ${name} ist angekommen.`);
+      S.kyc.pages += R.i(1, 30);
+      kycEndlessNext(`Danke, „${name}“ ist angekommen.`);
       return;
     }
     kycSay([(S.kyc.docs === 1 ? `Danke, ${name} ist angekommen.` : 'Danke, ist ebenfalls angekommen.') + ' Hast du weitere Nachweise, oder war das alles?']);
@@ -249,23 +246,41 @@ const KYC_ACTIONS = {
   },
   kycComplain() {
     if (kycBusy()) return;
-    const k = S.kyc;
+    if (isEndless()) return kycEndlessComplain();
     kycPush('me', 'Ich habe doch schon alles geschickt.');
-    const c = KYC_COMPLAIN[(k.complaints || 0) % KYC_COMPLAIN.length];
-    k.complaints = (k.complaints || 0) + 1;
-    if (c.doc) k.want = c.doc;
-    kycSay([c.say]);
+    kycSay(['Das verstehe ich. Bitte lade trotzdem noch den Nachweis hoch, damit wir die Prüfung abschließen können.']);
   },
   kycHowLong() {
     if (kycBusy()) return;
-    const k = S.kyc;
+    if (isEndless()) return kycEndlessHowLong();
     kycPush('me', 'Wie lange dauert das noch?');
-    kycSay([KYC_HOWLONG[(k.asks || 0) % KYC_HOWLONG.length]]);
-    k.asks = (k.asks || 0) + 1;
+    kycSay(['Nicht mehr lange. Sobald alle Nachweise da sind, prüfen wir in der Regel innerhalb von 1 bis 3 Werktagen.']);
+  },
+  kycMissing() {
+    if (kycBusy() || !S.kyc) return;
+    kycEndlessMissing();
+  },
+  kycEscalate() {
+    if (kycBusy() || !S.kyc) return;
+    kycEndlessEscalate();
+  },
+  kycChoice(d) {
+    if (kycBusy() || !S.kyc || S.kyc.step !== 'choice') return;
+    kycEndlessChoice(+d.id);
   },
   kycShort(d, sheet) {
     if (kycBusy()) return;
     KYC_ACTIONS.kycSend({}, sheet, d.id);
+  },
+  kycTone(d) {
+    ui.kycTone = d.v;
+    saveEndlessPrefs();
+    render();
+  },
+  kycNudgeToggle() {
+    ui.kycNudge = !ui.kycNudge;
+    saveEndlessPrefs();
+    render();
   },
   kycEndlessToggle() {
     ui.kycEndless = !ui.kycEndless;
@@ -278,15 +293,18 @@ const KYC_ACTIONS = {
     if (!preset && sheet) sheet.p.msg = '';
     kycPush('me', text);
     const k = S.kyc;
-    if (k.step === 'short') {
-      const n = Array.from(text).length;
-      if (n <= 3) kycEndlessNext('Danke, das hilft uns sehr.');
-      else kycSay([`Das sind leider ${n} Zeichen. Bitte versuch es noch einmal mit höchstens drei.`]);
+    if (k.step === 'text' && kycEndlessText(text)) {
+      /* Textaufgabe im Endlos-Modus */
+    } else if (k.step === 'choice' && isEndless()) {
+      kycSay([kycSass() >= 2 ? 'Bitte einfach eine der Optionen antippen. Ist nicht so schwer.' : 'Bitte wähle einfach eine der Optionen unten.']);
     } else if (k.step === 'other') {
       k.step = 'docs';
       kycSay([kycSource().ask]);
     } else if (k.step === 'source') {
       kycSay(['Danke! Damit ich das richtig zuordnen kann: Woher stammt der Großteil deines Vermögens? Wähle einfach eine der Optionen unten.']);
+    } else if (k.step === 'docs' && isEndless() && k.round > 0) {
+      const lvl = kycSass();
+      kycSay([['Danke für die Info! Den Nachweis brauchen wir trotzdem noch.', 'Notiert. Der Nachweis fehlt aber weiterhin.', 'Schön geschrieben. Ändert nur nichts.', 'Ich hab’s gelesen. Zweimal. Lad bitte einfach das Dokument hoch.'][lvl]]);
     } else if (k.step === 'docs') {
       kycSay(['Danke für die Info! Bitte lade auch einen Nachweis hoch, damit wir die Prüfung abschließen können.']);
     } else if (k.step === 'review') {

@@ -859,8 +859,12 @@ SHEETS.demo = {
       <div class="sec"><h2>Herkunft des Vermögens</h2></div>
       ${toggleRow('Anfrage einblenden', 'Hinweis oben im Kopf und Chat mit dem Kundenservice, der einen Nachweis anfordert', ui.notice, 'kycToggle')}
       ${ui.notice
-        ? `${toggleRow('Support gibt sich nie zufrieden', 'Fordert nach jedem Nachweis einen weiteren an, zunehmend absurd. Beenden mit „Prüfung abschließen“.', ui.kycEndless, 'kycEndlessToggle')}
-           <p class="demo-note">Status: ${{ open: S.kyc ? 'Antwort erforderlich' : 'Noch nicht geöffnet', review: 'In Prüfung', done: 'Abgeschlossen' }[kycStatus()]}${S.kyc && S.kyc.round ? ' · ' + S.kyc.round + ' Nachforderungen' : ''}</p>
+        ? `${toggleRow('Support gibt sich nie zufrieden', 'Wechselnde Mitarbeitende, immer neue und zunehmend absurde Nachforderungen. Beenden mit „Prüfung abschließen“.', ui.kycEndless, 'kycEndlessToggle')}
+           ${ui.kycEndless
+             ? `<div class="demo-seg"><span>Ton</span>${[['auto', 'Wird frecher'], ['nice', 'Freundlich'], ['sassy', 'Sofort frech']].map(([v, l]) => `<button class="chip ${ui.kycTone === v ? 'on' : ''}" data-a="kycTone" data-v="${v}">${l}</button>`).join('')}</div>
+                ${toggleRow('Support meldet sich von selbst', 'Neue Nachrichten, auch wenn der Chat geschlossen ist (etwa jede Minute, höchstens drei)', ui.kycNudge, 'kycNudgeToggle')}`
+             : ''}
+           <p class="demo-note">Status: ${{ open: S.kyc ? 'Antwort erforderlich' : 'Noch nicht geöffnet', review: 'In Prüfung', done: 'Abgeschlossen' }[kycStatus()]}${S.kyc && S.kyc.round ? ' · ' + S.kyc.round + ' Nachforderungen · ' + (S.kyc.agents || []).length + ' Personen · Akte ' + nf0.format(S.kyc.pages || 0) + ' Seiten' : ''}</p>
            <div class="btn-line">${S.kyc && kycStatus() !== 'done' ? `<button class="chip" data-a="kycApprove">${ICON.check} Prüfung abschließen</button>` : ''}${S.kyc ? `<button class="chip" data-a="kycReset">${ICON.g_reset} Anfrage zurücksetzen</button>` : ''}</div>`
         : ''}
       <div class="sec"><h2>Depotwert</h2><span class="sec-btn">${num(pfValue('brokerage'))}</span></div>
